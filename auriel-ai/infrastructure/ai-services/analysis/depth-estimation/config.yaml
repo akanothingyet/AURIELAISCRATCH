@@ -1,0 +1,31 @@
+service:
+  name: "depth-estimation"
+  version: "1.0.0"
+  port: 8009
+  
+model:
+  type: "midas"
+  variant: "midas_v21_small"
+  input_size: [384, 384]
+  output_format: "normalized"
+
+processing:
+  frame_sampling: 30
+  depth_range: [0.1, 10.0]  # meters
+  smoothing: true
+  temporal_consistency: true
+
+analysis:
+  focus_regions: true
+  depth_statistics: true
+  scene_complexity: true
+
+resources:
+  cpu_limit: "2"
+  memory_limit: "4Gi"
+  gpu_memory: "2Gi"
+
+monitoring:
+  metrics_port: 9009
+  log_level: "INFO"
+  prometheus_enabled: true

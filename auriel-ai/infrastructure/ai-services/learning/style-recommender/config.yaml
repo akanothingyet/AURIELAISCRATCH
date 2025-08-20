@@ -1,0 +1,46 @@
+service:
+  name: "style-recommender"
+  version: "1.0.0"
+  port: 8053
+  
+model:
+  name: "style_recommendation_model"
+  aesthetic_model: "aesthetic_classifier"
+  color_model: "color_harmony_model"
+  trend_model: "style_trend_tracker"
+
+styles:
+  visual_styles:
+    - "minimalist"
+    - "cinematic"
+    - "vibrant"
+    - "professional"
+    - "artistic"
+  editing_styles:
+    - "fast_paced"
+    - "smooth"
+    - "dynamic"
+    - "steady"
+  moods:
+    - "energetic"
+    - "calm"
+    - "professional"
+    - "fun"
+    - "dramatic"
+
+recommendations:
+  color_theory: true
+  typography_matching: true
+  brand_consistency: true
+  platform_optimization: true
+  trend_awareness: true
+
+resources:
+  cpu_limit: "3"
+  memory_limit: "6Gi"
+  gpu_memory: "2Gi"
+
+monitoring:
+  metrics_port: 9053
+  log_level: "INFO"
+  prometheus_enabled: true

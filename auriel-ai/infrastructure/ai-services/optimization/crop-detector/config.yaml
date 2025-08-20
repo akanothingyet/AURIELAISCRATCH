@@ -1,0 +1,31 @@
+service:
+  name: "crop-detector"
+  version: "1.0.0"
+  port: 8037
+  
+model:
+  name: "crop_detection_model"
+  confidence_threshold: 0.8
+  saliency_weight: 0.7
+  composition_weight: 0.3
+
+cropping:
+  supported_ratios:
+    - "16:9"
+    - "9:16" 
+    - "1:1"
+    - "4:5"
+    - "21:9"
+  rule_of_thirds: true
+  face_priority: true
+  text_safe_area: 0.1
+
+resources:
+  cpu_limit: "2"
+  memory_limit: "4Gi"
+  gpu_memory: "2Gi"
+
+monitoring:
+  metrics_port: 9037
+  log_level: "INFO"
+  prometheus_enabled: true

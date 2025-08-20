@@ -1,0 +1,40 @@
+service:
+  name: "trend-analyzer"
+  version: "1.0.0"
+  port: 8051
+  
+model:
+  name: "trend_analysis_model"
+  nlp_model: "bert-base-uncased"
+  time_series_model: "prophet"
+  trend_detection_threshold: 0.7
+
+analysis:
+  data_sources:
+    - "social_media_apis"
+    - "trending_hashtags"
+    - "viral_content_db"
+    - "search_trends"
+  update_frequency: "hourly"
+  lookback_period: 90  # days
+  prediction_horizon: 14  # days
+
+platforms:
+  youtube:
+    weight: 0.4
+  tiktok:
+    weight: 0.3
+  instagram:
+    weight: 0.2
+  twitter:
+    weight: 0.1
+
+resources:
+  cpu_limit: "4"
+  memory_limit: "8Gi"
+  gpu_memory: "3Gi"
+
+monitoring:
+  metrics_port: 9051
+  log_level: "INFO"
+  prometheus_enabled: true

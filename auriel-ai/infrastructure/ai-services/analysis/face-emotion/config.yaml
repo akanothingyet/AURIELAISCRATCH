@@ -1,0 +1,26 @@
+service:
+  name: "face-emotion"
+  version: "1.0.0"
+  port: 8003
+  
+model:
+  face_detector: "mediapipe"
+  emotion_model: "fer"
+  confidence_threshold: 0.7
+  max_faces: 10
+
+analysis:
+  frame_interval: 30
+  emotion_classes: ["angry", "disgust", "fear", "happy", "sad", "surprise", "neutral"]
+  track_expressions: true
+  landmark_detection: true
+
+resources:
+  cpu_limit: "2"
+  memory_limit: "3Gi"
+  gpu_memory: "1.5Gi"
+
+monitoring:
+  metrics_port: 9003
+  log_level: "INFO"
+  prometheus_enabled: true

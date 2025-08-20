@@ -1,0 +1,33 @@
+service:
+  name: "resolution-upscaler"
+  version: "1.0.0"
+  port: 8041
+  
+model:
+  name: "esrgan_upscaler"
+  scale_factors: [2, 3, 4]
+  temporal_consistency: true
+  edge_enhancement: true
+
+upscaling:
+  supported_resolutions:
+    - "720p"
+    - "1080p" 
+    - "1440p"
+    - "4k"
+  models:
+    - "auto"
+    - "fast"
+    - "quality"
+    - "temporal"
+  noise_reduction: true
+
+resources:
+  cpu_limit: "8"
+  memory_limit: "16Gi"
+  gpu_memory: "8Gi"
+
+monitoring:
+  metrics_port: 9041
+  log_level: "INFO"
+  prometheus_enabled: true

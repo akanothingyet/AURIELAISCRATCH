@@ -1,0 +1,472 @@
+# Prometheus Configuration for AurielAI
+# Monitoring 50+ AI services and infrastructure components
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'aurielai-local'
+    environment: 'production'
+
+rule_files:
+  - "alert_rules.yml"
+  - "recording_rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+scrape_configs:
+  # ============================================================================
+  # INFRASTRUCTURE MONITORING
+  # ============================================================================
+  
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+    scrape_interval: 5s
+    metrics_path: /metrics
+
+  # Node Exporter for system metrics
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 10s
+
+  # Docker container metrics
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+    scrape_interval: 10s
+
+  # PostgreSQL database metrics
+  - job_name: 'postgres-exporter'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+    scrape_interval: 15s
+
+  # Redis metrics
+  - job_name: 'redis-exporter'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+    scrape_interval: 15s
+
+  # NGINX metrics
+  - job_name: 'nginx-exporter'
+    static_configs:
+      - targets: ['nginx-exporter:9113']
+    scrape_interval: 15s
+
+  # ============================================================================
+  # APPLICATION SERVICES
+  # ============================================================================
+
+  # Main API Gateway
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Video Processor Orchestrator
+  - job_name: 'processor-orchestrator'
+    static_configs:
+      - targets: ['processor-orchestrator:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Dashboard Application
+  - job_name: 'dashboard'
+    static_configs:
+      - targets: ['dashboard:3000']
+    metrics_path: '/api/metrics'
+    scrape_interval: 15s
+
+  # ============================================================================
+  # AI ANALYSIS SERVICES (12 services)
+  # ============================================================================
+
+  - job_name: 'scene-detector'
+    static_configs:
+      - targets: ['scene-detector:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+    scrape_timeout: 10s
+
+  - job_name: 'scene-classifier'
+    static_configs:
+      - targets: ['scene-classifier:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'scene-quality'
+    static_configs:
+      - targets: ['scene-quality:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'object-detector'
+    static_configs:
+      - targets: ['object-detector:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'face-detector'
+    static_configs:
+      - targets: ['face-detector:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'text-detector'
+    static_configs:
+      - targets: ['text-detector:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'motion-tracker'
+    static_configs:
+      - targets: ['motion-tracker:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'action-detector'
+    static_configs:
+      - targets: ['action-detector:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'color-analyzer'
+    static_configs:
+      - targets: ['color-analyzer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'lighting-analyzer'
+    static_configs:
+      - targets: ['lighting-analyzer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'composition-analyzer'
+    static_configs:
+      - targets: ['composition-analyzer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'stability-analyzer'
+    static_configs:
+      - targets: ['stability-analyzer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  # ============================================================================
+  # AI AUDIO SERVICES (8 services)
+  # ============================================================================
+
+  - job_name: 'speech-to-text'
+    static_configs:
+      - targets: ['speech-to-text:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'speaker-identification'
+    static_configs:
+      - targets: ['speaker-identification:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'voice-sentiment'
+    static_configs:
+      - targets: ['voice-sentiment:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'music-detector'
+    static_configs:
+      - targets: ['music-detector:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'sound-classifier'
+    static_configs:
+      - targets: ['sound-classifier:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'audio-enhancer'
+    static_configs:
+      - targets: ['audio-enhancer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'volume-analyzer'
+    static_configs:
+      - targets: ['volume-analyzer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'rhythm-detector'
+    static_configs:
+      - targets: ['rhythm-detector:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  # ============================================================================
+  # AI GENERATION SERVICES (10 services)
+  # ============================================================================
+
+  - job_name: 'thumbnail-generator'
+    static_configs:
+      - targets: ['thumbnail-generator:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'title-overlay'
+    static_configs:
+      - targets: ['title-overlay:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'caption-generator'
+    static_configs:
+      - targets: ['caption-generator:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'title-creator'
+    static_configs:
+      - targets: ['title-creator:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'description-writer'
+    static_configs:
+      - targets: ['description-writer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'hashtag-generator'
+    static_configs:
+      - targets: ['hashtag-generator:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'metadata-enricher'
+    static_configs:
+      - targets: ['metadata-enricher:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'seo-optimizer'
+    static_configs:
+      - targets: ['seo-optimizer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'trend-adapter'
+    static_configs:
+      - targets: ['trend-adapter:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'transition-generator'
+    static_configs:
+      - targets: ['transition-generator:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  # ============================================================================
+  # AI OPTIMIZATION SERVICES (12 services)
+  # ============================================================================
+
+  - job_name: 'pace-optimizer'
+    static_configs:
+      - targets: ['pace-optimizer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'cut-optimizer'
+    static_configs:
+      - targets: ['cut-optimizer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'attention-mapper'
+    static_configs:
+      - targets: ['attention-mapper:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'video-enhancer'
+    static_configs:
+      - targets: ['video-enhancer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'color-grader'
+    static_configs:
+      - targets: ['color-grader:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'stabilizer'
+    static_configs:
+      - targets: ['stabilizer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'encoder-optimizer'
+    static_configs:
+      - targets: ['encoder-optimizer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'bitrate-optimizer'
+    static_configs:
+      - targets: ['bitrate-optimizer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'format-converter'
+    static_configs:
+      - targets: ['format-converter:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'aspect-ratio-adapter'
+    static_configs:
+      - targets: ['aspect-ratio-adapter:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'duration-optimizer'
+    static_configs:
+      - targets: ['duration-optimizer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'engagement-optimizer'
+    static_configs:
+      - targets: ['engagement-optimizer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  # ============================================================================
+  # AI COMPLIANCE SERVICES (6 services)
+  # ============================================================================
+
+  - job_name: 'copyright-detector'
+    static_configs:
+      - targets: ['copyright-detector:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'content-moderator'
+    static_configs:
+      - targets: ['content-moderator:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'violence-detector'
+    static_configs:
+      - targets: ['violence-detector:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'language-filter'
+    static_configs:
+      - targets: ['language-filter:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'policy-checker'
+    static_configs:
+      - targets: ['policy-checker:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'age-rating'
+    static_configs:
+      - targets: ['age-rating:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  # ============================================================================
+  # AI LEARNING SERVICES (4 services)
+  # ============================================================================
+
+  - job_name: 'performance-predictor'
+    static_configs:
+      - targets: ['performance-predictor:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'trend-analyzer'
+    static_configs:
+      - targets: ['trend-analyzer:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'rl-coordinator'
+    static_configs:
+      - targets: ['rl-coordinator:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'preference-learner'
+    static_configs:
+      - targets: ['preference-learner:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  # ============================================================================
+  # MLFLOW AND EXPERIMENT TRACKING
+  # ============================================================================
+
+  - job_name: 'mlflow'
+    static_configs:
+      - targets: ['mlflow:5000']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # ============================================================================
+  # CUSTOM METRIC RELABELING
+  # ============================================================================
+
+# Relabeling rules for better metric organization
+  - job_name: 'ai-services'
+    static_configs:
+      - targets: []
+    relabel_configs:
+      # Add service category labels
+      - source_labels: [__meta_docker_container_label_ai_service_category]
+        target_label: ai_category
+      - source_labels: [__meta_docker_container_label_ai_service_type]
+        target_label: ai_type
+      # Add client tier information
+      - source_labels: [__meta_docker_container_label_client_tier]
+        target_label: client_tier
+
+# Metric relabeling for better organization
+metric_relabel_configs:
+  # Rename container metrics
+  - source_labels: [container_label_com_docker_compose_service]
+    target_label: service_name
+  
+  # Add environment labels
+  - target_label: environment
+    replacement: production
+  
+  # Add cluster information
+  - target_label: cluster
+    replacement: aurielai-local
+
+# Remote write for long-term storage (optional)
+# remote_write:
+#   - url: "https://prometheus-remote-write-endpoint/api/v1/write"
+#     basic_auth:
+#       username: "username"
+#       password: "password"

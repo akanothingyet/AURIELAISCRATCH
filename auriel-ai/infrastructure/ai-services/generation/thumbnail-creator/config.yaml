@@ -1,0 +1,4 @@
+service:
+  name: "thumbnail-creator"
+  port: 8019
+styles: ["engaging", "minimalist", "dramatic", "colorful"]

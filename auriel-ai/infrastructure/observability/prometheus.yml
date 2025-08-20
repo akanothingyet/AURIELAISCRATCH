@@ -1,0 +1,230 @@
+# Prometheus Configuration for AurielAI
+# Monitoring 50+ AI services and infrastructure
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'auriel-ai'
+    environment: 'production'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+# Load rules files
+rule_files:
+  - /etc/prometheus/alerts/*.yaml
+
+# Scrape configurations for 50+ services
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Core Infrastructure
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: 
+        - 'node-exporter:9100'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        regex: '([^:]+):.*'
+
+  # Docker metrics
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  # PostgreSQL metrics
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  # Redis metrics
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  # RabbitMQ metrics
+  - job_name: 'rabbitmq'
+    static_configs:
+      - targets: ['rabbitmq:15692']
+
+  # API Gateway metrics
+  - job_name: 'api-gateway'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['api-gateway:8000']
+
+  # Dashboard metrics
+  - job_name: 'dashboard'
+    metrics_path: '/api/metrics'
+    static_configs:
+      - targets: ['dashboard:3000']
+
+  # MLflow metrics
+  - job_name: 'mlflow'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['mlflow:5000']
+
+  # Analysis Services (10 services)
+  - job_name: 'analysis-services'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+        - 'ai-scene-detection:9001'
+        - 'ai-object-tracking:9002'
+        - 'ai-face-emotion:9003'
+        - 'ai-motion-analysis:9004'
+        - 'ai-quality-assessment:9005'
+        - 'ai-composition-analyzer:9006'
+        - 'ai-visual-complexity:9007'
+        - 'ai-color-analysis:9008'
+        - 'ai-depth-estimation:9009'
+        - 'ai-blur-detection:9010'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: service
+        regex: '([^:]+):.*'
+      - target_label: service_type
+        replacement: 'analysis'
+
+  # Audio Services (8 services)
+  - job_name: 'audio-services'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+        - 'ai-speech-to-text:9011'
+        - 'ai-music-detection:9012'
+        - 'ai-sound-effects:9013'
+        - 'ai-audio-quality:9014'
+        - 'ai-voice-emotion:9015'
+        - 'ai-background-noise:9016'
+        - 'ai-beat-detection:9017'
+        - 'ai-audio-classifier:9018'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: service
+        regex: '([^:]+):.*'
+      - target_label: service_type
+        replacement: 'audio'
+
+  # Generation Services (8 services)
+  - job_name: 'generation-services'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+        - 'ai-thumbnail-creator:9019'
+        - 'ai-title-generator:9020'
+        - 'ai-caption-writer:9021'
+        - 'ai-hashtag-optimizer:9022'
+        - 'ai-description-generator:9023'
+        - 'ai-hook-creator:9024'
+        - 'ai-subtitle-generator:9025'
+        - 'ai-metadata-creator:9026'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: service
+        regex: '([^:]+):.*'
+      - target_label: service_type
+        replacement: 'generation'
+
+  # Optimization Services (8 services)
+  - job_name: 'optimization-services'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+        - 'ai-pacing-analyzer:9035'
+        - 'ai-transition-optimizer:9036'
+        - 'ai-crop-detector:9037'
+        - 'ai-stabilization:9038'
+        - 'ai-color-corrector:9039'
+        - 'ai-brightness-contrast:9040'
+        - 'ai-resolution-upscaler:9041'
+        - 'ai-frame-interpolator:9042'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: service
+        regex: '([^:]+):.*'
+      - target_label: service_type
+        replacement: 'optimization'
+
+  # Compliance Services (7 services)
+  - job_name: 'compliance-services'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+        - 'ai-copyright-checker:9043'
+        - 'ai-content-moderator:9044'
+        - 'ai-platform-validator:9045'
+        - 'ai-age-checker:9046'
+        - 'ai-nsfw-detector:9047'
+        - 'ai-brand-safety:9048'
+        - 'ai-policy-checker:9049'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: service
+        regex: '([^:]+):.*'
+      - target_label: service_type
+        replacement: 'compliance'
+
+  # Learning Services (7 services)
+  - job_name: 'learning-services'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+        - 'ai-performance-predictor:9050'
+        - 'ai-trend-analyzer:9051'
+        - 'ai-audience-analyzer:9052'
+        - 'ai-style-recommender:9053'
+        - 'ai-engagement-predictor:9054'
+        - 'ai-viral-scorer:9055'
+        - 'ai-retention-optimizer:9056'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: service
+        regex: '([^:]+):.*'
+      - target_label: service_type
+        replacement: 'learning'
+
+  # GPU Metrics
+  - job_name: 'nvidia-gpu'
+    static_configs:
+      - targets: ['nvidia-exporter:9835']
+
+  # Network metrics
+  - job_name: 'blackbox'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+        - https://localhost
+        - https://localhost:8443/api/health
+        - https://localhost:9443/mlflow
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+# Storage configuration
+storage:
+  tsdb:
+    path: /prometheus
+    retention:
+      time: 30d
+      size: 100GB
+
+# Remote write for long-term storage (optional)
+# remote_write:
+#   - url: "http://long-term-storage:9009/api/v1/push"

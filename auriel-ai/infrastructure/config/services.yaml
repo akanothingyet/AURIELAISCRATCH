@@ -1,0 +1,199 @@
+# AurielAI Service Configuration
+# Central configuration for all 50+ AI services
+
+global:
+  environment: development
+  log_level: INFO
+  monitoring_enabled: true
+  metrics_interval: 30
+
+# Service Discovery and Routing
+service_registry:
+  type: consul
+  endpoint: http://consul:8500
+  health_check_interval: 30s
+
+# Resource Management
+resources:
+  default_limits:
+    cpu: "2"
+    memory: "4Gi"
+    gpu_memory: "2Gi"
+  
+  gpu_allocation:
+    strategy: "round_robin"
+    max_concurrent_gpu_services: 20
+    memory_overcommit_ratio: 1.2
+
+# Analysis Services Configuration
+analysis_services:
+  scene_detection:
+    port: 8001
+    replicas: 2
+    resources:
+      cpu: "2"
+      memory: "6Gi"
+      gpu_memory: "4Gi"
+    model_config:
+      batch_size: 4
+      confidence_threshold: 0.7
+  
+  object_tracking:
+    port: 8002
+    replicas: 2
+    resources:
+      cpu: "2"
+      memory: "4Gi"
+      gpu_memory: "2Gi"
+    model_config:
+      max_objects: 300
+      tracking_algorithm: "bytetrack"
+  
+  face_emotion:
+    port: 8003
+    replicas: 1
+    resources:
+      cpu: "2"
+      memory: "3Gi"
+      gpu_memory: "1.5Gi"
+    model_config:
+      max_faces: 10
+      emotion_classes: 7
+
+# Audio Services Configuration
+audio_services:
+  speech_to_text:
+    port: 8011
+    replicas: 2
+    resources:
+      cpu: "4"
+      memory: "6Gi"
+      gpu_memory: "3Gi"
+    model_config:
+      model_size: "base"
+      languages: ["en", "es", "fr", "de"]
+  
+  music_detection:
+    port: 8012
+    replicas: 1
+    resources:
+      cpu: "3"
+      memory: "4Gi"
+      gpu_memory: "2Gi"
+    model_config:
+      genres: ["pop", "rock", "jazz", "classical"]
+
+# Generation Services Configuration
+generation_services:
+  thumbnail_creator:
+    port: 8019
+    replicas: 2
+    resources:
+      cpu: "2"
+      memory: "4Gi"
+      gpu_memory: "2Gi"
+    model_config:
+      output_resolution: "1920x1080"
+      styles: ["engaging", "minimalist", "dramatic"]
+  
+  title_generator:
+    port: 8020
+    replicas: 1
+    resources:
+      cpu: "2"
+      memory: "4Gi"
+      gpu_memory: "2Gi"
+    model_config:
+      max_length: 100
+      platforms: ["tiktok", "youtube", "instagram"]
+
+# Optimization Services Configuration
+optimization_services:
+  pacing_analyzer:
+    port: 8025
+    replicas: 1
+    resources:
+      cpu: "2"
+      memory: "4Gi"
+      gpu_memory: "2Gi"
+  
+  color_corrector:
+    port: 8026
+    replicas: 1
+    resources:
+      cpu: "2"
+      memory: "6Gi"
+      gpu_memory: "3Gi"
+
+# Compliance Services Configuration
+compliance_services:
+  copyright_checker:
+    port: 8030
+    replicas: 1
+    resources:
+      cpu: "2"
+      memory: "4Gi"
+      gpu_memory: "2Gi"
+  
+  content_moderator:
+    port: 8031
+    replicas: 2
+    resources:
+      cpu: "2"
+      memory: "6Gi"
+      gpu_memory: "2Gi"
+
+# Learning Services Configuration
+learning_services:
+  performance_predictor:
+    port: 8035
+    replicas: 1
+    resources:
+      cpu: "4"
+      memory: "8Gi"
+      gpu_memory: "4Gi"
+    model_config:
+      training_interval: "24h"
+      validation_split: 0.2
+  
+  trend_analyzer:
+    port: 8036
+    replicas: 1
+    resources:
+      cpu: "2"
+      memory: "6Gi"
+      gpu_memory: "3Gi"
+    model_config:
+      update_frequency: "1h"
+      social_platforms: ["tiktok", "youtube", "instagram"]
+
+# Circuit Breaker Configuration
+circuit_breaker:
+  failure_threshold: 5
+  reset_timeout: 60s
+  timeout: 30s
+
+# Load Balancing
+load_balancing:
+  algorithm: "least_connections"
+  health_check:
+    path: "/health"
+    interval: 30s
+    timeout: 10s
+    retries: 3
+
+# Service Mesh
+service_mesh:
+  enabled: true
+  encryption: true
+  mutual_tls: true
+  rate_limiting:
+    requests_per_second: 100
+    burst_size: 200
+
+# Feature Flags
+feature_flags:
+  enable_gpu_sharing: true
+  enable_model_caching: true
+  enable_distributed_inference: true
+  enable_auto_scaling: false  # Disabled for elite single deployment

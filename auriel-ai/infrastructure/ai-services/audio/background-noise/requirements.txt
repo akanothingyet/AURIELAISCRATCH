@@ -1,0 +1,7 @@
+torch==2.1.0
+librosa==0.10.1
+fastapi==0.104.1
+uvicorn==0.24.0
+pydantic==2.5.0
+noisereduce==3.0.0
+soundfile==0.12.1

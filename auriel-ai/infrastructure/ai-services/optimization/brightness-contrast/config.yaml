@@ -1,0 +1,30 @@
+service:
+  name: "brightness-contrast"
+  version: "1.0.0"
+  port: 8040
+  
+model:
+  name: "brightness_contrast_optimizer"
+  brightness_range: [-50, 50]
+  contrast_range: [-50, 50]
+  gamma_range: [0.5, 2.0]
+
+optimization:
+  platforms:
+    - "auto"
+    - "mobile"
+    - "desktop"
+    - "tv"
+  histogram_analysis: true
+  adaptive_curves: true
+  detail_preservation: 0.8
+
+resources:
+  cpu_limit: "3"
+  memory_limit: "4Gi"
+  gpu_memory: "2Gi"
+
+monitoring:
+  metrics_port: 9040
+  log_level: "INFO"
+  prometheus_enabled: true

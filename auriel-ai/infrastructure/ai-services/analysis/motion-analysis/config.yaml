@@ -1,0 +1,25 @@
+service:
+  name: "motion-analysis"
+  version: "1.0.0"
+  port: 8004
+  
+analysis:
+  optical_flow_method: "farneback"
+  motion_threshold: 0.1
+  camera_movements: ["pan", "tilt", "zoom", "dolly", "roll"]
+  track_object_motion: true
+
+processing:
+  frame_skip: 5
+  max_tracking_points: 1000
+  motion_window: 10  # frames
+
+resources:
+  cpu_limit: "2"
+  memory_limit: "3Gi"
+  gpu_memory: "1Gi"
+
+monitoring:
+  metrics_port: 9004
+  log_level: "INFO"
+  prometheus_enabled: true

@@ -1,0 +1,126 @@
+{
+  "sample_videos": [
+    {
+      "id": "sample_1",
+      "name": "Corporate Interview",
+      "path": "/fixtures/videos/corporate_interview_1080p.mp4",
+      "duration": 1800,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "format": "mp4",
+      "size": 524288000,
+      "description": "30-minute corporate interview with CEO",
+      "content_type": "interview",
+      "expected_clips": 5,
+      "platforms": ["linkedin", "youtube"],
+      "quality_score": 0.85
+    },
+    {
+      "id": "sample_2", 
+      "name": "Product Demo",
+      "path": "/fixtures/videos/product_demo_4k.mp4",
+      "duration": 900,
+      "resolution": "3840x2160",
+      "fps": 60,
+      "format": "mp4",
+      "size": 1073741824,
+      "description": "15-minute product demonstration",
+      "content_type": "demo",
+      "expected_clips": 8,
+      "platforms": ["tiktok", "instagram", "youtube"],
+      "quality_score": 0.92
+    },
+    {
+      "id": "sample_3",
+      "name": "Conference Keynote", 
+      "path": "/fixtures/videos/keynote_speech.mp4",
+      "duration": 3600,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "format": "mp4",
+      "size": 1048576000,
+      "description": "1-hour keynote speech at tech conference",
+      "content_type": "presentation",
+      "expected_clips": 12,
+      "platforms": ["youtube", "linkedin"],
+      "quality_score": 0.78
+    },
+    {
+      "id": "sample_4",
+      "name": "Cooking Tutorial",
+      "path": "/fixtures/videos/cooking_tutorial.mp4", 
+      "duration": 1200,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "format": "mp4",
+      "size": 419430400,
+      "description": "20-minute cooking tutorial",
+      "content_type": "tutorial",
+      "expected_clips": 6,
+      "platforms": ["tiktok", "instagram", "youtube"],
+      "quality_score": 0.88
+    },
+    {
+      "id": "sample_5",
+      "name": "Music Performance",
+      "path": "/fixtures/videos/music_performance.mp4",
+      "duration": 600,
+      "resolution": "1920x1080", 
+      "fps": 60,
+      "format": "mp4",
+      "size": 314572800,
+      "description": "10-minute live music performance",
+      "content_type": "music",
+      "expected_clips": 4,
+      "platforms": ["tiktok", "instagram", "youtube"],
+      "quality_score": 0.95
+    }
+  ],
+  "test_scenarios": [
+    {
+      "name": "High Quality Processing",
+      "video_id": "sample_2",
+      "processing_settings": {
+        "quality": "elite",
+        "platform": "youtube",
+        "target_duration": 60,
+        "style": "engaging"
+      },
+      "expected_results": {
+        "clips_generated": 8,
+        "processing_time_max": 600,
+        "quality_score_min": 0.9
+      }
+    },
+    {
+      "name": "Fast Processing",
+      "video_id": "sample_4",
+      "processing_settings": {
+        "quality": "standard", 
+        "platform": "tiktok",
+        "target_duration": 15,
+        "style": "viral"
+      },
+      "expected_results": {
+        "clips_generated": 6,
+        "processing_time_max": 180,
+        "quality_score_min": 0.75
+      }
+    },
+    {
+      "name": "Multi-Platform",
+      "video_id": "sample_1",
+      "processing_settings": {
+        "quality": "premium",
+        "platforms": ["tiktok", "youtube", "instagram"],
+        "target_duration": 30,
+        "style": "professional"
+      },
+      "expected_results": {
+        "clips_generated": 15,
+        "processing_time_max": 900,
+        "quality_score_min": 0.8
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+service:
+  name: "viral-scorer"
+  version: "1.0.0"
+  port: 8055
+  
+model:
+  name: "viral_prediction_model"
+  emotion_model: "emotion_classifier"
+  novelty_detector: "novelty_scorer"
+  trend_matcher: "trend_alignment_model"
+
+scoring:
+  factors:
+    emotional_impact: 0.3
+    novelty_factor: 0.25
+    shareability: 0.2
+    timing_relevance: 0.15
+    social_proof: 0.1
+  viral_threshold: 70  # score above which content is considered viral potential
+
+analysis:
+  emotional_triggers:
+    - "surprise"
+    - "humor"
+    - "inspiration"
+    - "outrage"
+    - "curiosity"
+  shareability_indicators:
+    - "relatability"
+    - "controversy"
+    - "educational_value"
+    - "entertainment_factor"
+  timing_factors:
+    - "trend_alignment"
+    - "seasonal_relevance"
+    - "news_cycle_fit"
+
+resources:
+  cpu_limit: "4"
+  memory_limit: "7Gi"
+  gpu_memory: "3Gi"
+
+monitoring:
+  metrics_port: 9055
+  log_level: "INFO"
+  prometheus_enabled: true

@@ -1,0 +1,47 @@
+service:
+  name: "engagement-predictor"
+  version: "1.0.0"
+  port: 8054
+  
+model:
+  name: "engagement_prediction_model"
+  regression_model: "gradient_boosting"
+  time_series_model: "lstm"
+  feature_engineering: true
+
+prediction:
+  metrics:
+    - "likes"
+    - "comments"
+    - "shares"
+    - "watch_time"
+    - "click_through_rate"
+    - "subscriber_conversion"
+  temporal_features: true
+  content_features: true
+  audience_features: true
+
+features:
+  video_features:
+    - "duration"
+    - "quality"
+    - "thumbnail"
+    - "title_sentiment"
+  audience_features:
+    - "demographics"
+    - "viewing_history"
+    - "engagement_patterns"
+  temporal_features:
+    - "publish_time"
+    - "seasonality"
+    - "trending_topics"
+
+resources:
+  cpu_limit: "5"
+  memory_limit: "8Gi"
+  gpu_memory: "3Gi"
+
+monitoring:
+  metrics_port: 9054
+  log_level: "INFO"
+  prometheus_enabled: true

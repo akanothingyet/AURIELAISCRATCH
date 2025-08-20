@@ -1,0 +1,335 @@
+# Authentication Configuration for AurielAI
+# OAuth2, JWT, and API key management for elite client access
+
+# OAuth2 Configuration
+oauth2:
+  providers:
+    aurielai:
+      client_id: "${OAUTH_CLIENT_ID}"
+      client_secret: "${OAUTH_CLIENT_SECRET}"
+      authorization_endpoint: "https://auth.aurielai.com/oauth/authorize"
+      token_endpoint: "https://auth.aurielai.com/oauth/token"
+      userinfo_endpoint: "https://auth.aurielai.com/oauth/userinfo"
+      jwks_uri: "https://auth.aurielai.com/.well-known/jwks.json"
+      
+      scopes:
+        - "openid"
+        - "profile"
+        - "email"
+        - "aurielai:api"
+        - "aurielai:admin"
+      
+      response_types: ["code"]
+      grant_types: ["authorization_code", "refresh_token"]
+      
+    google:
+      enabled: true
+      client_id: "${GOOGLE_CLIENT_ID}"
+      client_secret: "${GOOGLE_CLIENT_SECRET}"
+      discovery_url: "https://accounts.google.com/.well-known/openid_configuration"
+      scopes: ["openid", "email", "profile"]
+      
+    microsoft:
+      enabled: true
+      client_id: "${MICROSOFT_CLIENT_ID}"
+      client_secret: "${MICROSOFT_CLIENT_SECRET}"
+      tenant_id: "${MICROSOFT_TENANT_ID}"
+      discovery_url: "https://login.microsoftonline.com/${MICROSOFT_TENANT_ID}/v2.0/.well-known/openid_configuration"
+      scopes: ["openid", "email", "profile"]
+
+  configuration:
+    access_token_lifetime: 3600      # 1 hour
+    refresh_token_lifetime: 604800   # 7 days
+    authorization_code_lifetime: 300 # 5 minutes
+    
+    pkce_required: true
+    state_parameter_required: true
+    nonce_parameter_required: true
+    
+    allowed_redirect_uris:
+      - "https://dashboard.aurielai.com/auth/callback"
+      - "https://app.aurielai.com/auth/callback"
+      - "http://localhost:3000/auth/callback"  # Development only
+    
+    allowed_origins:
+      - "https://dashboard.aurielai.com"
+      - "https://app.aurielai.com"
+      - "https://api.aurielai.com"
+
+# JWT Configuration
+jwt:
+  issuer: "https://auth.aurielai.com"
+  audience: "aurielai-api"
+  
+  signing:
+    algorithm: "RS256"
+    private_key_path: "${JWT_PRIVATE_KEY_PATH}"
+    public_key_path: "${JWT_PUBLIC_KEY_PATH}"
+    key_rotation_days: 90
+    
+  claims:
+    standard_claims:
+      - "iss"  # issuer
+      - "sub"  # subject
+      - "aud"  # audience
+      - "exp"  # expiration
+      - "iat"  # issued at
+      - "nbf"  # not before
+      - "jti"  # JWT ID
+    
+    custom_claims:
+      client_id: "string"
+      client_tier: "enum[platinum,gold,silver,trial]"
+      permissions: "array[string]"
+      rate_limits: "object"
+      features: "array[string]"
+  
+  validation:
+    verify_signature: true
+    verify_issuer: true
+    verify_audience: true
+    verify_expiration: true
+    clock_skew_seconds: 30
+    
+  blacklist:
+    enabled: true
+    storage: "redis"
+    cleanup_interval: 3600  # 1 hour
+
+# API Key Configuration
+api_keys:
+  format: "aurielai_live_${RANDOM_STRING}"
+  prefix: "aurielai_"
+  length: 64
+  
+  generation:
+    entropy_source: "cryptographic_random"
+    checksum_algorithm: "sha256"
+    encoding: "base64url"
+    
+  storage:
+    hashed: true
+    hash_algorithm: "bcrypt"
+    hash_rounds: 12
+    salt_length: 16
+  
+  lifecycle:
+    default_expiration_days: 365
+    max_lifetime_days: 1095  # 3 years
+    rotation_warning_days: 30
+    auto_rotation: false
+    
+  permissions:
+    scope_based: true
+    default_scopes: ["api:read"]
+    available_scopes:
+      - "api:read"
+      - "api:write"
+      - "api:admin"
+      - "content:upload"
+      - "content:download"
+      - "analytics:read"
+      - "webhooks:manage"
+
+# Multi-Factor Authentication
+mfa:
+  required_for:
+    - "admin_users"
+    - "api_key_generation"
+    - "sensitive_operations"
+    - "client_tier:platinum"
+  
+  methods:
+    totp:
+      enabled: true
+      issuer_name: "AurielAI"
+      algorithm: "SHA1"
+      digits: 6
+      period: 30
+      window: 1
+      
+    sms:
+      enabled: false  # Disabled for security
+      provider: "none"
+      
+    email:
+      enabled: true
+      token_length: 8
+      expiration_minutes: 5
+      rate_limit: "3_per_hour"
+      
+    backup_codes:
+      enabled: true
+      count: 10
+      length: 8
+      one_time_use: true
+  
+  enforcement:
+    grace_period_days: 7
+    bypass_roles: []  # No bypass allowed
+    trusted_devices: false
+    remember_duration_days: 0  # No device memory
+
+# Session Management
+sessions:
+  storage: "redis"
+  prefix: "aurielai:session:"
+  
+  configuration:
+    lifetime_minutes: 480      # 8 hours
+    idle_timeout_minutes: 120  # 2 hours
+    absolute_timeout_hours: 24
+    
+  security:
+    secure_cookies: true
+    http_only: true
+    same_site: "strict"
+    cookie_prefix: "__Secure-"
+    
+  concurrent_sessions:
+    limit: 5
+    enforcement: "oldest_session_invalidated"
+    notification: "email_on_new_login"
+  
+  activity_tracking:
+    ip_address: true
+    user_agent: true
+    geolocation: true
+    last_activity: true
+    login_history_days: 90
+
+# Rate Limiting
+rate_limiting:
+  authentication_attempts:
+    window_minutes: 15
+    max_attempts: 5
+    lockout_duration_minutes: 30
+    progressive_delay: true
+    
+  api_requests:
+    default_limits:
+      requests_per_minute: 100
+      requests_per_hour: 1000
+      requests_per_day: 10000
+      
+    tier_multipliers:
+      platinum: 10
+      gold: 5
+      silver: 2
+      trial: 0.1
+  
+  token_requests:
+    window_minutes: 60
+    max_requests: 10
+    client_based: true
+
+# Security Headers
+security_headers:
+  strict_transport_security:
+    enabled: true
+    max_age: 31536000  # 1 year
+    include_subdomains: true
+    preload: true
+    
+  content_security_policy:
+    enabled: true
+    policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' wss: https:; font-src 'self'; object-src 'none'; media-src 'self'; frame-src 'none'"
+    
+  x_frame_options: "DENY"
+  x_content_type_options: "nosniff"
+  x_xss_protection: "1; mode=block"
+  referrer_policy: "strict-origin-when-cross-origin"
+
+# Audit and Monitoring
+audit:
+  events:
+    authentication:
+      - "login_attempt"
+      - "login_success"
+      - "login_failure"
+      - "logout"
+      - "session_timeout"
+      - "mfa_challenge"
+      - "mfa_success"
+      - "mfa_failure"
+      - "password_change"
+      
+    authorization:
+      - "access_granted"
+      - "access_denied"
+      - "permission_change"
+      - "role_assignment"
+      - "token_issued"
+      - "token_revoked"
+      - "api_key_created"
+      - "api_key_deleted"
+  
+  storage:
+    backend: "elasticsearch"
+    retention_days: 2555  # 7 years
+    encryption: true
+    integrity_protection: true
+    
+  alerting:
+    suspicious_activity:
+      - "multiple_failed_logins"
+      - "unusual_login_location"
+      - "unusual_login_time"
+      - "privilege_escalation"
+      - "bulk_token_requests"
+      
+    notification_channels:
+      - "email"
+      - "slack"
+      - "pagerduty"
+      
+    thresholds:
+      failed_login_attempts: 10
+      unusual_location_score: 0.8
+      privilege_changes_per_hour: 5
+
+# Development and Testing
+development:
+  test_users:
+    enabled: false  # Only in development
+    default_password: "${DEV_DEFAULT_PASSWORD}"
+    
+  bypass_options:
+    mfa_bypass: false
+    rate_limit_bypass: false
+    password_complexity: false
+    
+  mock_providers:
+    oauth_mock: false
+    sms_mock: false
+    email_mock: false
+
+# Integration Settings
+integrations:
+  user_directory:
+    type: "ldap"  # or "active_directory", "database"
+    connection_string: "${LDAP_CONNECTION_STRING}"
+    base_dn: "${LDAP_BASE_DN}"
+    bind_user: "${LDAP_BIND_USER}"
+    bind_password: "${LDAP_BIND_PASSWORD}"
+    
+    sync_frequency_hours: 24
+    attributes_mapping:
+      username: "sAMAccountName"
+      email: "mail"
+      display_name: "displayName"
+      groups: "memberOf"
+  
+  sso:
+    saml:
+      enabled: false
+      identity_provider: "none"
+      
+    oidc:
+      enabled: true
+      discovery: true
+      
+  notification_service:
+    email_provider: "sendgrid"
+    sms_provider: "disabled"
+    push_notifications: false

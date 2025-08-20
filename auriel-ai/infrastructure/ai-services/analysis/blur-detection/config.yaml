@@ -1,0 +1,31 @@
+service:
+  name: "blur-detection"
+  version: "1.0.0"
+  port: 8010
+  
+detection:
+  method: "laplacian"  # laplacian, sobel, canny
+  blur_threshold: 100.0
+  region_analysis: true
+  blur_types: ["motion", "defocus", "gaussian"]
+
+processing:
+  frame_sampling: 30
+  roi_detection: true
+  kernel_size: 3
+  gaussian_sigma: 1.0
+
+analysis:
+  sharpness_metric: "variance_of_laplacian"
+  edge_density_threshold: 0.1
+  quality_scoring: true
+
+resources:
+  cpu_limit: "2"
+  memory_limit: "2Gi"
+  gpu_memory: "0.5Gi"
+
+monitoring:
+  metrics_port: 9010
+  log_level: "INFO"
+  prometheus_enabled: true

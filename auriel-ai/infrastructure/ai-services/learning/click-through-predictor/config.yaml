@@ -1,0 +1,56 @@
+service:
+  name: "click-through-predictor"
+  version: "1.0.0"
+  port: 8030
+  
+model:
+  primary_algorithm: "xgboost"
+  ensemble_models: ["lightgbm", "catboost", "random_forest"]
+  feature_selection: true
+  hyperparameter_tuning: true
+  
+prediction:
+  confidence_level: 0.95
+  min_training_samples: 1000
+  retrain_frequency: "weekly"
+  feature_importance_threshold: 0.05
+
+features:
+  thumbnail:
+    - color_dominance
+    - face_detection
+    - text_presence
+    - visual_complexity
+  metadata:
+    - title_length
+    - keyword_density
+    - trending_alignment
+    - category_relevance
+  audience:
+    - demographics
+    - behavior_patterns
+    - engagement_history
+
+platforms:
+  youtube:
+    baseline_ctr: 0.04
+    feature_weights:
+      thumbnail: 0.4
+      title: 0.3
+      timing: 0.3
+  tiktok:
+    baseline_ctr: 0.08
+    feature_weights:
+      thumbnail: 0.5
+      audio: 0.2
+      trends: 0.3
+
+resources:
+  cpu_limit: "2"
+  memory_limit: "3Gi"
+
+monitoring:
+  metrics_port: 9030
+  log_level: "INFO"
+  prometheus_enabled: true
+  mlflow_tracking: true

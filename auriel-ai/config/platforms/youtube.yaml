@@ -1,0 +1,298 @@
+# YouTube Platform Configuration
+# Optimized settings for YouTube content creation and publishing
+
+platform:
+  name: "youtube"
+  display_name: "YouTube"
+  api_version: "v3"
+  base_url: "https://www.googleapis.com/youtube/v3"
+
+# Content Specifications
+content_specs:
+  video:
+    formats: ["mp4", "mov", "avi", "wmv", "flv", "webm", "mkv"]
+    max_size_gb: 256
+    max_duration_seconds: 43200  # 12 hours
+    min_duration_seconds: 1
+    recommended_duration_seconds: 600  # 10 minutes for ads
+    
+    resolution:
+      minimum: "720p"
+      recommended: "1080p"
+      maximum: "8K"
+      supported: ["360p", "480p", "720p", "1080p", "1440p", "2160p", "4320p"]
+    
+    framerate:
+      minimum: 24
+      recommended: 30
+      maximum: 60
+      supported: [24, 25, 30, 48, 50, 60]
+    
+    bitrate:
+      1080p: 8000  # kbps
+      720p: 5000   # kbps
+      480p: 2500   # kbps
+    
+    codec:
+      video: ["h264", "h265", "vp9", "av1"]
+      audio: ["aac", "mp3"]
+
+  thumbnails:
+    formats: ["jpg", "jpeg", "png", "gif", "bmp"]
+    min_resolution: [640, 360]
+    max_resolution: [1280, 720]
+    recommended_resolution: [1280, 720]
+    max_size_mb: 2
+    aspect_ratio: "16:9"
+    
+    optimization:
+      quality: "high"
+      color_profile: "sRGB"
+      compression: "optimal"
+    
+    design_guidelines:
+      text_percentage_max: 0.2  # 20% of image
+      face_visibility: "prominent"
+      contrast_ratio_min: 4.5
+      safe_areas:
+        mobile: [64, 64]  # pixels from edge
+        desktop: [32, 32]
+
+  captions:
+    formats: ["srt", "vtt", "sbv", "ttml"]
+    languages: ["en", "es", "fr", "de", "pt", "it", "ru", "ja", "ko", "zh"]
+    max_line_length: 42
+    max_lines_per_subtitle: 2
+    min_display_time_seconds: 1
+    max_display_time_seconds: 6
+    reading_speed_wpm: 200
+
+# Metadata Requirements
+metadata:
+  title:
+    max_length: 100
+    recommended_length: 60
+    required: true
+    guidelines:
+      - "Include primary keyword early"
+      - "Use emotional triggers"
+      - "Avoid clickbait penalties"
+      - "Include episode numbers for series"
+  
+  description:
+    max_length: 5000
+    recommended_length: 250
+    required: false
+    structure:
+      - "Hook (first 125 characters)"
+      - "Video summary"
+      - "Timestamps (chapters)"
+      - "Links and CTAs"
+      - "Tags and mentions"
+  
+  tags:
+    max_count: 12
+    max_length_per_tag: 500
+    total_max_characters: 500
+    recommended_count: 8
+    types:
+      - "primary_keyword"
+      - "secondary_keywords" 
+      - "long_tail_keywords"
+      - "channel_branding"
+  
+  category:
+    required: true
+    options:
+      1: "Film & Animation"
+      2: "Autos & Vehicles"
+      10: "Music"
+      15: "Pets & Animals"
+      17: "Sports"
+      19: "Travel & Events"
+      20: "Gaming"
+      22: "People & Blogs"
+      23: "Comedy"
+      24: "Entertainment"
+      25: "News & Politics"
+      26: "Howto & Style"
+      27: "Education"
+      28: "Science & Technology"
+      29: "Nonprofits & Activism"
+
+# Algorithm Optimization
+algorithm:
+  ranking_factors:
+    click_through_rate:
+      weight: 0.25
+      optimization_target: 0.1  # 10% CTR
+      measurement_window_hours: 24
+    
+    watch_time:
+      weight: 0.3
+      optimization_target: 0.6  # 60% of video length
+      absolute_minimum_seconds: 30
+    
+    session_duration:
+      weight: 0.2
+      optimization_target: 1200  # 20 minutes
+    
+    engagement:
+      weight: 0.15
+      includes: ["likes", "comments", "shares", "saves"]
+      like_ratio_target: 0.05  # 5% of views
+      comment_ratio_target: 0.01  # 1% of views
+    
+    freshness:
+      weight: 0.1
+      decay_hours: 48
+      boost_hours: 6
+
+  content_strategy:
+    upload_schedule:
+      consistency_important: true
+      recommended_frequency: "2-3x per week"
+      optimal_times:
+        weekdays: ["14:00", "15:00", "20:00", "21:00"]
+        weekends: ["09:00", "14:00", "17:00"]
+        timezone: "viewer_local"
+    
+    series_optimization:
+      playlist_creation: true
+      end_screen_promotion: true
+      cards_usage: true
+      chapter_timestamps: true
+    
+    audience_retention:
+      hook_duration_seconds: 15
+      retention_checkpoints: [0.25, 0.5, 0.75, 0.9]
+      drop_off_threshold: 0.1  # 10% sudden drop
+
+# Monetization Settings
+monetization:
+  requirements:
+    subscribers_minimum: 1000
+    watch_hours_12_months: 4000
+    community_guidelines_strikes: 0
+    copyright_strikes: 0
+  
+  ad_placement:
+    pre_roll: true
+    mid_roll: true
+    post_roll: true
+    overlay: false  # Lower user experience
+    
+    mid_roll_frequency:
+      minimum_duration_seconds: 480  # 8 minutes
+      frequency_seconds: 420  # 7 minutes between ads
+  
+  revenue_optimization:
+    cpm_targets:
+      entertainment: [2.0, 4.0]  # USD per 1000 views
+      education: [3.0, 6.0]
+      technology: [4.0, 8.0]
+      finance: [6.0, 12.0]
+
+# Analytics and Tracking
+analytics:
+  key_metrics:
+    - "views"
+    - "watch_time_minutes"
+    - "impressions"
+    - "click_through_rate"
+    - "average_view_duration"
+    - "subscriber_growth"
+    - "engagement_rate"
+    - "revenue"
+  
+  reporting_schedule:
+    real_time: ["views", "watch_time"]
+    hourly: ["ctr", "engagement"]
+    daily: ["subscriber_growth", "revenue"]
+    weekly: ["demographic_analysis"]
+    monthly: ["content_performance_review"]
+  
+  goals:
+    views_growth_monthly: 0.15  # 15% growth
+    subscriber_growth_monthly: 0.1  # 10% growth
+    watch_time_growth_monthly: 0.2  # 20% growth
+    ctr_target: 0.08  # 8%
+    retention_target: 0.5  # 50%
+
+# Content Optimization
+optimization:
+  thumbnail_testing:
+    enabled: true
+    variants: 3
+    test_duration_hours: 24
+    significance_threshold: 0.05
+  
+  title_testing:
+    enabled: true
+    variants: 2
+    test_duration_hours: 48
+    metrics: ["ctr", "views", "watch_time"]
+  
+  timing_optimization:
+    publish_time_testing: true
+    audience_timezone_analysis: true
+    seasonal_adjustments: true
+  
+  content_adaptation:
+    trending_topics_integration: true
+    hashtag_optimization: true
+    competitor_analysis: true
+    format_testing: true
+
+# API Configuration
+api:
+  quotas:
+    units_per_day: 10000
+    queries_per_100_seconds: 100
+    queries_per_100_seconds_per_user: 100
+  
+  endpoints:
+    videos_insert: 1600  # units per call
+    thumbnails_set: 50   # units per call
+    captions_insert: 450 # units per call
+    analytics_reports: 5 # units per call
+  
+  authentication:
+    method: "oauth2"
+    scopes:
+      - "youtube.upload"
+      - "youtube.readonly" 
+      - "youtubepartner"
+      - "youtube.channel-memberships.creator"
+  
+  rate_limiting:
+    upload_limit_per_day: 6
+    title_description_updates_per_day: 100
+    thumbnail_updates_per_day: 50
+
+# Compliance and Policies
+compliance:
+  content_policies:
+    - "no_harmful_content"
+    - "no_hate_speech"
+    - "no_violent_content"
+    - "no_adult_content"
+    - "no_copyright_infringement"
+  
+  community_guidelines:
+    strikes_system: true
+    appeal_process: true
+    warning_system: true
+  
+  copyright:
+    content_id_system: true
+    fair_use_consideration: true
+    dispute_resolution: true
+  
+  advertising_policies:
+    brand_safety: "strict"
+    content_suitability: "all_audiences"
+    restricted_categories: 
+      - "violence"
+      - "adult_themes"
+      - "controversial_issues"

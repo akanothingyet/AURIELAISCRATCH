@@ -1,0 +1,107 @@
+# AURIEL AI - Advanced Video Processing & Content Generation Platform
+
+## Overview
+AURIEL AI is a comprehensive AI-powered platform for video processing, content generation, and multi-platform optimization. It leverages cutting-edge machine learning models and reinforcement learning to automatically create, edit, and optimize video content for maximum engagement across social media platforms.
+
+## 🚀 Features
+
+### Core Capabilities
+- **Intelligent Video Processing**: Automated scene detection, quality assessment, and optimization
+- **AI-Powered Content Generation**: Smart caption writing, hashtag optimization, and metadata generation
+- **Multi-Platform Support**: Native adapters for YouTube, TikTok, Instagram, and Facebook
+- **Reinforcement Learning**: Continuous improvement through engagement feedback loops
+- **Compliance & Safety**: Built-in content moderation, copyright checking, and platform policy validation
+
+### Technical Stack
+- **Backend**: Python-based microservices architecture
+- **Frontend**: Next.js dashboard with real-time monitoring
+- **AI Services**: 40+ specialized AI microservices for various processing tasks
+- **Infrastructure**: Docker-based deployment with service mesh architecture
+- **Monitoring**: Comprehensive observability with Prometheus and custom dashboards
+
+## 📁 Project Structure
+
+```
+auriel-ai/
+├── .claude/           # Claude AI integration and agents
+├── core/              # Core processing and ML modules
+├── dashboard/         # Next.js monitoring dashboard
+├── infrastructure/    # AI services and deployment configs
+├── gateway/           # API gateway and load balancing
+├── database/          # Database schemas and migrations
+└── operations/        # Debugging and manual controls
+```
+
+## 🛠️ Getting Started
+
+### Prerequisites
+- Docker and Docker Compose
+- Python 3.9+
+- Node.js 18+
+- GPU support recommended for AI services
+
+### Installation
+```bash
+# Clone the repository
+git clone https://github.com/[your-username]/AURIELAISCRATCH.git
+cd AURIELAISCRATCH
+
+# Set up the environment
+cd auriel-ai
+./scripts/setup.sh
+
+# Start services
+docker-compose up -d
+```
+
+### Configuration
+1. Copy `.env.example` to `.env`
+2. Configure your API keys and service endpoints
+3. Set up database connections
+4. Configure platform-specific settings in `config/platforms/`
+
+## 📊 Dashboard
+Access the monitoring dashboard at `http://localhost:3000` after starting the services.
+
+## 🤖 AI Services
+The platform includes 40+ specialized AI microservices:
+- Video Analysis (scene detection, quality assessment, motion analysis)
+- Audio Processing (speech-to-text, music detection, voice emotion)
+- Content Generation (captions, hashtags, thumbnails)
+- Compliance (content moderation, copyright checking)
+- Optimization (color correction, stabilization, upscaling)
+
+## 🔧 Development
+
+### Running Tests
+```bash
+# Run all tests
+pytest tests/
+
+# Run specific test suite
+pytest tests/integration/
+```
+
+### Adding New Services
+New AI services can be added in `infrastructure/ai-services/`. Each service should follow the standard microservice template with its own Dockerfile and requirements.
+
+## 📝 Documentation
+Detailed documentation is available in the `docs/` directory:
+- [System Overview](docs/architecture/system-overview.md)
+- [Getting Started Guide](docs/guides/getting-started.md)
+- [API Documentation](docs/api/)
+
+## 🤝 Contributing
+Contributions are welcome! Please read our contributing guidelines before submitting PRs.
+
+## 📄 License
+[Add your license information here]
+
+## 🚧 Status
+This project is actively under development. See [TODO.md](auriel-ai/TODO.md) for upcoming features and improvements.
+
+## 💡 Support
+For questions and support, please open an issue in the GitHub repository.
+
+---
+Built with ❤️ by Tony and the AURIEL AI Team

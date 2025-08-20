@@ -1,0 +1,315 @@
+# Elite Client Default Settings
+# Default configurations applied to all elite clients based on tier
+
+# Tier-Based Defaults
+tiers:
+  platinum:
+    processing_priority: "high"
+    concurrent_requests: 50
+    monthly_processing_hours: 1000
+    api_rate_limit: 10000
+    
+    sla:
+      response_time_ms: 100
+      uptime_percentage: 99.9
+      support_response_hours: 1
+    
+    ai_preferences:
+      minimum_confidence: 0.85
+      accuracy_preference: "quality"
+      processing_speed: "thorough"
+    
+    features:
+      custom_models: true
+      advanced_analytics: true
+      predictive_modeling: true
+      real_time_monitoring: true
+      dedicated_support: true
+      white_label_options: true
+
+  gold:
+    processing_priority: "high"
+    concurrent_requests: 25
+    monthly_processing_hours: 500
+    api_rate_limit: 5000
+    
+    sla:
+      response_time_ms: 200
+      uptime_percentage: 99.5
+      support_response_hours: 2
+    
+    ai_preferences:
+      minimum_confidence: 0.8
+      accuracy_preference: "balanced"
+      processing_speed: "balanced"
+    
+    features:
+      custom_models: true
+      advanced_analytics: true
+      predictive_modeling: false
+      real_time_monitoring: true
+      dedicated_support: true
+      white_label_options: false
+
+  silver:
+    processing_priority: "medium"
+    concurrent_requests: 10
+    monthly_processing_hours: 200
+    api_rate_limit: 2000
+    
+    sla:
+      response_time_ms: 500
+      uptime_percentage: 99.0
+      support_response_hours: 4
+    
+    ai_preferences:
+      minimum_confidence: 0.75
+      accuracy_preference: "balanced"
+      processing_speed: "balanced"
+    
+    features:
+      custom_models: false
+      advanced_analytics: true
+      predictive_modeling: false
+      real_time_monitoring: false
+      dedicated_support: false
+      white_label_options: false
+
+  trial:
+    processing_priority: "normal"
+    concurrent_requests: 2
+    monthly_processing_hours: 10
+    api_rate_limit: 100
+    
+    sla:
+      response_time_ms: 1000
+      uptime_percentage: 98.0
+      support_response_hours: 24
+    
+    ai_preferences:
+      minimum_confidence: 0.7
+      accuracy_preference: "speed"
+      processing_speed: "fast"
+    
+    features:
+      custom_models: false
+      advanced_analytics: false
+      predictive_modeling: false
+      real_time_monitoring: false
+      dedicated_support: false
+      white_label_options: false
+
+# Default AI Model Configuration
+default_models:
+  scene_detection: "scene-classifier-v2.1"
+  object_tracking: "yolov8n-custom"
+  face_emotion: "emotion-classifier-v3"
+  text_detection: "easyocr-multilang"
+  logo_recognition: "logo-detector-v2"
+  thumbnail_generation: "aesthetic-scorer-v2"
+  description_generation: "gpt-3.5-turbo"
+  hook_creation: "gpt-4"
+  metadata_generation: "keybert-v0.8"
+  performance_prediction: "xgboost-performance-v2"
+  click_through_prediction: "lightgbm-ctr-v3"
+
+# Content Optimization Defaults
+default_content_settings:
+  quality_thresholds:
+    minimum_resolution: "1080p"
+    minimum_framerate: 30
+    minimum_bitrate: 4000
+    audio_quality: "high"
+  
+  optimization_targets:
+    engagement_rate: 0.05    # 5%
+    completion_rate: 0.7     # 70%
+    click_through_rate: 0.08 # 8%
+    retention_rate: 0.6      # 60%
+  
+  platform_defaults:
+    youtube:
+      optimal_duration: 600    # 10 minutes
+      thumbnail_style: "high_contrast"
+      title_strategy: "keyword_optimized"
+    
+    tiktok:
+      optimal_duration: 30     # 30 seconds
+      hook_duration: 3         # 3 seconds
+      trending_participation: true
+    
+    instagram:
+      optimal_duration: 60     # 60 seconds  
+      story_integration: true
+      shopping_integration: false
+
+# Security Defaults
+default_security:
+  encryption:
+    data_at_rest: "AES-256"
+    data_in_transit: "TLS-1.3"
+    key_rotation_days: 90
+  
+  authentication:
+    method: "oauth2_jwt"
+    session_timeout_minutes: 120
+    max_concurrent_sessions: 5
+    password_policy: "strong"
+  
+  data_protection:
+    retention_days: 365
+    backup_frequency: "daily"
+    geo_restrictions: "configurable"
+    audit_logging: "comprehensive"
+
+# Integration Defaults
+default_integrations:
+  webhooks:
+    retry_attempts: 3
+    timeout_seconds: 30
+    failure_notifications: true
+  
+  api_settings:
+    version: "v1"
+    format: "json"
+    pagination: "cursor_based"
+    rate_limit_headers: true
+  
+  data_formats:
+    video_export: ["mp4", "mov"]
+    image_export: ["jpg", "png"]
+    data_export: ["json", "csv", "xlsx"]
+    report_export: ["pdf", "html"]
+
+# Workflow Defaults
+default_workflows:
+  processing:
+    automatic_start: true
+    parallel_processing: true
+    error_handling: "graceful_degradation"
+    status_notifications: true
+  
+  approval:
+    auto_approve_threshold: 0.9  # 90% confidence
+    approval_timeout_hours: 24
+    escalation_enabled: true
+  
+  delivery:
+    notification_methods: ["email", "webhook"]
+    delivery_confirmation: true
+    retry_failed_deliveries: true
+
+# Analytics Defaults
+default_analytics:
+  metrics_collection:
+    performance_metrics: true
+    usage_metrics: true
+    quality_metrics: true
+    business_metrics: true
+  
+  reporting:
+    frequency: "weekly"
+    format: "executive_summary"
+    delivery_method: "email"
+    historical_comparison: true
+  
+  dashboards:
+    real_time_updates: "tier_dependent"
+    custom_widgets: "tier_dependent"
+    data_export: true
+    sharing_capabilities: true
+
+# Support Defaults
+default_support:
+  channels:
+    - "email"
+    - "chat"
+    - "phone"  # Platinum and Gold only
+  
+  documentation:
+    api_docs: true
+    user_guides: true
+    video_tutorials: "tier_dependent"
+    custom_training: "tier_dependent"
+  
+  response_times:
+    critical_issues: "1_hour"
+    high_priority: "4_hours"
+    normal_priority: "24_hours"
+    low_priority: "72_hours"
+
+# Billing Defaults
+default_billing:
+  models:
+    platinum: "fixed_annual"
+    gold: "fixed_monthly"
+    silver: "usage_based"
+    trial: "free_limited"
+  
+  payment_terms:
+    platinum: "net_30"
+    gold: "net_15"
+    silver: "prepaid"
+    trial: "n/a"
+  
+  overage_handling:
+    auto_scale: "tier_dependent"
+    notifications: true
+    grace_period_hours: 24
+
+# Environment Defaults
+default_environment:
+  deployment:
+    region: "auto_select"
+    redundancy: "multi_az"
+    scaling: "auto"
+  
+  monitoring:
+    uptime_checks: true
+    performance_monitoring: true
+    error_tracking: true
+    log_retention_days: 30
+  
+  backup:
+    frequency: "daily"
+    retention_days: 30
+    cross_region: "tier_dependent"
+
+# Feature Flag Defaults
+default_features:
+  ai_capabilities:
+    basic_analysis: true
+    advanced_analysis: "tier_dependent"
+    custom_training: "platinum_only"
+    experimental_models: "opt_in"
+  
+  integrations:
+    standard_apis: true
+    webhook_support: true
+    third_party_tools: "tier_dependent"
+    custom_integrations: "gold_platinum"
+  
+  ui_features:
+    standard_dashboard: true
+    custom_branding: "tier_dependent"
+    white_label: "platinum_only"
+    mobile_app: "tier_dependent"
+
+# Compliance Defaults
+default_compliance:
+  standards:
+    - "SOC2_TYPE2"
+    - "GDPR"
+    - "CCPA"
+    - "HIPAA"  # Optional, client-specific
+  
+  certifications:
+    iso_27001: true
+    pci_dss: "payment_processing_only"
+    fedramp: "government_clients"
+  
+  audit:
+    frequency: "annual"
+    scope: "comprehensive"
+    third_party: true
+    compliance_reporting: true

@@ -1,0 +1,30 @@
+service:
+  name: "color-corrector"
+  version: "1.0.0"
+  port: 8039
+  
+model:
+  name: "color_correction_model"
+  white_balance_threshold: 0.05
+  exposure_range: [-2.0, 2.0]
+  saturation_range: [0.5, 1.5]
+
+correction:
+  styles:
+    - "natural"
+    - "cinematic"
+    - "vibrant"
+    - "vintage"
+  skin_tone_protection: true
+  auto_levels: true
+  histogram_matching: false
+
+resources:
+  cpu_limit: "4"
+  memory_limit: "6Gi"
+  gpu_memory: "3Gi"
+
+monitoring:
+  metrics_port: 9039
+  log_level: "INFO"
+  prometheus_enabled: true

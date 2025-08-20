@@ -1,0 +1,53 @@
+@echo off
+echo ========================================
+echo    AURIEL AI - GitHub Push Assistant
+echo ========================================
+echo.
+
+REM Initialize git repository if not already initialized
+if not exist .git (
+    echo Initializing Git repository...
+    git init
+    echo.
+)
+
+REM Add all files
+echo Adding all files to staging...
+git add .
+echo.
+
+REM Commit changes
+echo Creating initial commit...
+git commit -m "Initial commit: AURIEL AI - Advanced Video Processing Platform"
+echo.
+
+REM Ask for GitHub repository URL
+echo ========================================
+echo Please create a new repository on GitHub first:
+echo 1. Go to https://github.com/new
+echo 2. Name it: AURIELAISCRATCH
+echo 3. Keep it public or private as you prefer
+echo 4. DO NOT initialize with README (we already have one)
+echo 5. Click "Create repository"
+echo.
+set /p REPO_URL="Enter your GitHub repository URL (e.g., https://github.com/yourusername/AURIELAISCRATCH.git): "
+echo.
+
+REM Add remote origin
+echo Adding remote origin...
+git remote add origin %REPO_URL%
+echo.
+
+REM Push to main branch
+echo Pushing to GitHub...
+git branch -M main
+git push -u origin main
+echo.
+
+echo ========================================
+echo    Successfully pushed to GitHub!
+echo ========================================
+echo.
+echo Your repository is now available at: %REPO_URL%
+echo.
+pause

@@ -1,0 +1,317 @@
+# CORS Configuration for AurielAI
+# Cross-Origin Resource Sharing settings for elite client applications
+
+# Environment-based CORS Configuration
+environments:
+  production:
+    allowed_origins:
+      # Elite client domains
+      - "https://dashboard.aurielai.com"
+      - "https://app.aurielai.com"
+      - "https://admin.aurielai.com"
+      - "https://elite-client-1.aurielai.com"
+      - "https://elite-client-2.aurielai.com"
+      
+      # Client-specific domains (examples)
+      - "https://app.elitecorp.com"
+      - "https://studio.premiummedia.com"
+      - "https://platform.platinum-studios.com"
+    
+    allowed_methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "PATCH"
+      - "DELETE"
+      - "OPTIONS"
+      - "HEAD"
+    
+    allowed_headers:
+      - "Authorization"
+      - "Content-Type"
+      - "Accept"
+      - "Origin"
+      - "User-Agent"
+      - "DNT"
+      - "Cache-Control"
+      - "X-Mx-ReqToken"
+      - "Keep-Alive"
+      - "X-Requested-With"
+      - "If-Modified-Since"
+      - "X-Client-ID"
+      - "X-API-Version"
+      - "X-Request-ID"
+      - "X-Forwarded-For"
+      - "X-Real-IP"
+    
+    expose_headers:
+      - "X-RateLimit-Limit"
+      - "X-RateLimit-Remaining"
+      - "X-RateLimit-Reset"
+      - "X-Response-Time"
+      - "X-Request-ID"
+      - "X-API-Version"
+      - "Content-Disposition"
+      - "X-Total-Count"
+    
+    allow_credentials: true
+    max_age: 86400  # 24 hours
+    
+  staging:
+    allowed_origins:
+      # Staging environments
+      - "https://staging.aurielai.com"
+      - "https://staging-dashboard.aurielai.com"
+      - "https://staging-app.aurielai.com"
+      
+      # Client staging environments
+      - "https://staging.elitecorp.com"
+      - "https://test.premiummedia.com"
+      
+    allowed_methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "PATCH"
+      - "DELETE"
+      - "OPTIONS"
+      - "HEAD"
+    
+    allowed_headers:
+      - "Authorization"
+      - "Content-Type"
+      - "Accept"
+      - "Origin"
+      - "User-Agent"
+      - "X-Client-ID"
+      - "X-API-Version"
+      - "X-Request-ID"
+      - "X-Debug-Mode"
+    
+    expose_headers:
+      - "X-RateLimit-Limit"
+      - "X-RateLimit-Remaining" 
+      - "X-Response-Time"
+      - "X-Request-ID"
+      - "X-Debug-Info"
+    
+    allow_credentials: true
+    max_age: 3600  # 1 hour
+  
+  development:
+    allowed_origins:
+      # Local development
+      - "http://localhost:3000"
+      - "http://localhost:3001"
+      - "http://127.0.0.1:3000"
+      - "https://localhost:3000"
+      
+      # Development tools
+      - "http://localhost:8080"
+      - "http://localhost:4200"
+      - "https://dev.aurielai.com"
+      
+    allowed_methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "PATCH"
+      - "DELETE"
+      - "OPTIONS"
+      - "HEAD"
+    
+    allowed_headers:
+      - "*"  # Allow all headers in development
+    
+    expose_headers:
+      - "*"  # Expose all headers in development
+    
+    allow_credentials: true
+    max_age: 600  # 10 minutes
+
+# Client-Specific CORS Configuration
+client_specific:
+  # Elite client customizations
+  platinum_corp:
+    additional_origins:
+      - "https://app.platinumcorp.com"
+      - "https://internal.platinumcorp.com"
+      - "https://mobile-app.platinumcorp.com"
+    
+    custom_headers:
+      - "X-Platinum-Token"
+      - "X-Company-ID"
+    
+    max_age: 172800  # 48 hours (extended for premium clients)
+    
+  gold_studios:
+    additional_origins:
+      - "https://studio.goldmedia.com"
+      - "https://creators.goldmedia.com"
+    
+    custom_headers:
+      - "X-Studio-ID"
+      - "X-Project-Token"
+    
+    max_age: 86400  # 24 hours
+  
+  silver_media:
+    additional_origins:
+      - "https://app.silvermedia.com"
+    
+    custom_headers:
+      - "X-Media-Type"
+    
+    max_age: 43200  # 12 hours
+
+# Dynamic CORS Configuration
+dynamic_cors:
+  pattern_matching:
+    enabled: true
+    patterns:
+      # Allow all AurielAI subdomains in production
+      - pattern: "^https://[a-zA-Z0-9-]+\\.aurielai\\.com$"
+        environment: "production"
+        
+      # Allow elite client subdomains
+      - pattern: "^https://[a-zA-Z0-9-]+\\.elite-clients\\.com$"
+        environment: "production"
+        
+      # Allow localhost on any port for development
+      - pattern: "^https?://localhost:[0-9]+$"
+        environment: "development"
+        
+      # Allow 127.0.0.1 on any port for development
+      - pattern: "^https?://127\\.0\\.0\\.1:[0-9]+$"
+        environment: "development"
+  
+  database_driven:
+    enabled: true
+    table_name: "cors_origins"
+    cache_ttl_seconds: 300  # 5 minutes
+    refresh_on_miss: true
+    
+  real_time_updates:
+    enabled: true
+    notification_channel: "cors_updates"
+    propagation_timeout_seconds: 30
+
+# Security Policies
+security:
+  origin_validation:
+    strict_validation: true
+    reject_null_origin: true
+    reject_file_origins: true
+    reject_data_origins: true
+    
+  header_filtering:
+    dangerous_headers:
+      - "X-Forwarded-Host"
+      - "X-Forwarded-Server"
+      - "X-Original-URL"
+      - "X-Rewrite-URL"
+    
+    sanitize_headers: true
+    max_header_length: 8192
+  
+  preflight_handling:
+    cache_preflight: true
+    validate_request_method: true
+    validate_request_headers: true
+    
+  monitoring:
+    log_cors_violations: true
+    alert_on_suspicious_patterns: true
+    rate_limit_violations: "100_per_hour"
+
+# API Endpoint Specific CORS
+endpoint_specific:
+  "/api/v1/auth/*":
+    allowed_origins: 
+      - "https://dashboard.aurielai.com"
+      - "https://app.aurielai.com"
+    credentials_required: true
+    max_age: 3600
+    
+  "/api/v1/upload/*":
+    allowed_origins: 
+      - "https://dashboard.aurielai.com"
+      - "https://app.aurielai.com"
+      - "client_specific_domains"
+    allowed_methods: ["POST", "PUT", "OPTIONS"]
+    max_file_size: "500MB"
+    
+  "/api/v1/public/*":
+    allowed_origins: "*"
+    credentials_required: false
+    max_age: 86400
+    
+  "/api/v1/webhooks/*":
+    allowed_origins: []  # No browser access
+    allowed_methods: ["POST"]
+    credentials_required: false
+
+# Error Handling
+error_handling:
+  cors_violation_response:
+    status_code: 403
+    message: "CORS policy violation"
+    include_origin: false
+    log_violation: true
+    
+  preflight_failure:
+    status_code: 403
+    message: "Preflight request failed"
+    
+  invalid_origin:
+    status_code: 403
+    message: "Origin not allowed"
+    
+  method_not_allowed:
+    status_code: 405
+    message: "Method not allowed"
+    allowed_methods_header: true
+
+# Monitoring and Analytics
+monitoring:
+  metrics:
+    - "cors_requests_total"
+    - "cors_violations_total"
+    - "preflight_requests_total"
+    - "cors_response_time"
+    
+  dashboards:
+    cors_violations: true
+    origin_analytics: true
+    performance_metrics: true
+    
+  alerts:
+    high_violation_rate:
+      threshold: "100_violations_per_minute"
+      action: "notify_security_team"
+      
+    new_origin_detected:
+      threshold: "1_new_origin"
+      action: "log_and_review"
+      
+    performance_degradation:
+      threshold: "response_time_p95_gt_500ms"
+      action: "notify_ops_team"
+
+# Development Tools
+development_tools:
+  cors_debugger:
+    enabled: true
+    endpoint: "/debug/cors"
+    show_configuration: true
+    test_origins: true
+    
+  origin_whitelist_tool:
+    enabled: false  # Production only
+    endpoint: "/admin/cors"
+    authentication_required: true
+    
+  preflight_simulator:
+    enabled: true
+    endpoint: "/test/preflight"
+    rate_limited: true

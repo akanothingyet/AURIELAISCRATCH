@@ -1,0 +1,26 @@
+service:
+  name: "quality-assessment"
+  version: "1.0.0"
+  port: 8005
+  
+metrics:
+  resolution_check: true
+  sharpness_threshold: 0.1
+  noise_threshold: 0.05
+  exposure_range: [0.2, 0.8]
+  color_balance_tolerance: 0.1
+
+assessment:
+  quality_metrics: ["ssim", "psnr", "lpips", "brisque"]
+  frame_sampling: 30  # every 30th frame
+  min_quality_score: 0.6
+
+resources:
+  cpu_limit: "2"
+  memory_limit: "3Gi"
+  gpu_memory: "1Gi"
+
+monitoring:
+  metrics_port: 9005
+  log_level: "INFO"
+  prometheus_enabled: true

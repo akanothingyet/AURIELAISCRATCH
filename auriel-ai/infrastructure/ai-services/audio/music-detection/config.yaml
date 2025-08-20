@@ -1,0 +1,29 @@
+service:
+  name: "music-detection"
+  version: "1.0.0"
+  port: 8012
+
+detection:
+  music_threshold: 0.7
+  segment_min_length: 5  # seconds
+  overlap_window: 2  # seconds
+  
+classification:
+  genres: ["pop", "rock", "jazz", "classical", "electronic", "hip-hop", "country", "r&b"]
+  moods: ["happy", "sad", "energetic", "calm", "aggressive", "romantic"]
+  keys: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+analysis:
+  tempo_range: [60, 200]  # BPM
+  feature_extraction: true
+  spectral_analysis: true
+
+resources:
+  cpu_limit: "3"
+  memory_limit: "4Gi"
+  gpu_memory: "2Gi"
+
+monitoring:
+  metrics_port: 9012
+  log_level: "INFO"
+  prometheus_enabled: true

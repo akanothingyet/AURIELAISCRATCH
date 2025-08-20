@@ -1,0 +1,29 @@
+service:
+  name: "frame-interpolator"
+  version: "1.0.0"
+  port: 8042
+  
+model:
+  name: "rife_interpolator"
+  interpolation_factors: [2, 4, 8]
+  motion_threshold: 1.0
+  occlusion_handling: true
+
+interpolation:
+  quality_modes:
+    - "fast"
+    - "balanced"
+    - "quality"
+  motion_blur_compensation: true
+  temporal_consistency: true
+  max_fps: 120
+
+resources:
+  cpu_limit: "6"
+  memory_limit: "12Gi"
+  gpu_memory: "6Gi"
+
+monitoring:
+  metrics_port: 9042
+  log_level: "INFO"
+  prometheus_enabled: true

@@ -1,0 +1,30 @@
+service:
+  name: "pacing-analyzer"
+  version: "1.0.0"
+  port: 8035
+  
+model:
+  name: "pacing_analysis_model"
+  confidence_threshold: 0.6
+  analysis_window: 5.0  # seconds
+  overlap_ratio: 0.5
+
+pacing:
+  styles:
+    - "dynamic"
+    - "steady" 
+    - "slow"
+    - "fast"
+  cut_threshold: 0.7
+  rhythm_sensitivity: 0.8
+  tempo_analysis: true
+
+resources:
+  cpu_limit: "4"
+  memory_limit: "6Gi"
+  gpu_memory: "3Gi"
+
+monitoring:
+  metrics_port: 9035
+  log_level: "INFO"
+  prometheus_enabled: true
