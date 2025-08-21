@@ -1,0 +1,201 @@
+# Alert Rules for AurielAI Monitoring
+# Prometheus alert rules for elite video editing service
+
+groups:
+  - name: ai_service_alerts
+    interval: 30s
+    rules:
+      - alert: ServiceDown
+        expr: up{job="ai_service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: engineering
+        annotations:
+          summary: "AI Service {{ $labels.service_name }} is down"
+          description: "{{ $labels.service_name }} has been down for more than 2 minutes"
+          
+      - alert: HighMemoryUsage
+        expr: container_memory_usage_bytes{name=~"ai_.*"} / container_spec_memory_limit_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "High memory usage for {{ $labels.name }}"
+          description: "Container {{ $labels.name }} memory usage is above 90%"
+          
+      - alert: SlowProcessing
+        expr: video_processing_duration_seconds{quantile="0.95"} > 300
+        for: 10m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "Slow video processing detected"
+          description: "95th percentile processing time is above 5 minutes"
+          
+      - alert: LowAccuracy
+        expr: model_accuracy{service=~"ai_.*"} < 0.85
+        for: 15m
+        labels:
+          severity: warning
+          team: ml_team
+        annotations:
+          summary: "Model accuracy below threshold for {{ $labels.service }}"
+          description: "{{ $labels.service }} accuracy is {{ $value }}, below 85% threshold"
+
+  - name: infrastructure_alerts
+    interval: 30s
+    rules:
+      - alert: DatabaseDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: engineering
+        annotations:
+          summary: "PostgreSQL database is down"
+          description: "Main database has been unreachable for more than 1 minute"
+          
+      - alert: DiskSpaceLow
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.1
+        for: 5m
+        labels:
+          severity: warning
+          team: devops
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Less than 10% disk space remaining on {{ $labels.instance }}"
+          
+      - alert: HighCPUUsage
+        expr: rate(container_cpu_usage_seconds_total[5m]) > 0.8
+        for: 10m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "High CPU usage for {{ $labels.name }}"
+          description: "Container {{ $labels.name }} CPU usage is above 80%"
+          
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: engineering
+        annotations:
+          summary: "Redis is down"
+          description: "Redis cache has been unreachable for more than 2 minutes"
+
+  - name: business_alerts
+    interval: 60s
+    rules:
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.01
+        for: 5m
+        labels:
+          severity: critical
+          team: engineering
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is above 1% for the last 5 minutes"
+          
+      - alert: ProcessingQueueBacklog
+        expr: redis_queue_length{queue="processing"} > 100
+        for: 15m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "Large processing queue backlog"
+          description: "Processing queue has {{ $value }} pending jobs"
+          
+      - alert: ClientSLAViolation
+        expr: video_processing_sla_breach_total > 0
+        for: 1m
+        labels:
+          severity: critical
+          team: management
+        annotations:
+          summary: "SLA violation for client {{ $labels.client_id }}"
+          description: "Processing time exceeded SLA for client {{ $labels.client_id }}"
+
+  - name: security_alerts
+    interval: 30s
+    rules:
+      - alert: UnauthorizedAccess
+        expr: auth_failed_attempts_total > 10
+        for: 5m
+        labels:
+          severity: warning
+          team: security
+        annotations:
+          summary: "Multiple failed authentication attempts"
+          description: "{{ $value }} failed auth attempts in the last 5 minutes"
+          
+      - alert: SuspiciousActivity
+        expr: rate(api_requests_total{path=~".*admin.*"}[5m]) > 100
+        for: 2m
+        labels:
+          severity: warning
+          team: security
+        annotations:
+          summary: "Suspicious activity on admin endpoints"
+          description: "Unusual traffic pattern detected on admin endpoints"
+
+  - name: ml_pipeline_alerts
+    interval: 60s
+    rules:
+      - alert: ModelDrift
+        expr: model_drift_score > 0.1
+        for: 30m
+        labels:
+          severity: warning
+          team: ml_team
+        annotations:
+          summary: "Model drift detected for {{ $labels.model }}"
+          description: "{{ $labels.model }} drift score is {{ $value }}"
+          
+      - alert: TrainingFailure
+        expr: training_job_status{status="failed"} > 0
+        for: 5m
+        labels:
+          severity: warning
+          team: ml_team
+        annotations:
+          summary: "Training job failed for {{ $labels.model }}"
+          description: "Training job {{ $labels.job_id }} failed"
+          
+      - alert: LowGPUUtilization
+        expr: gpu_utilization_percent < 30
+        for: 30m
+        labels:
+          severity: info
+          team: ml_team
+        annotations:
+          summary: "Low GPU utilization"
+          description: "GPU utilization is {{ $value }}%, consider optimizing workload"
+
+  - name: cost_alerts
+    interval: 300s
+    rules:
+      - alert: HighCloudCosts
+        expr: cloud_costs_daily_usd > 1000
+        for: 1h
+        labels:
+          severity: warning
+          team: management
+        annotations:
+          summary: "Daily cloud costs exceeding budget"
+          description: "Current daily cost: ${{ $value }}"
+          
+      - alert: StorageCostSpike
+        expr: rate(storage_costs_hourly_usd[1h]) > 50
+        for: 2h
+        labels:
+          severity: warning
+          team: devops
+        annotations:
+          summary: "Storage costs increasing rapidly"
+          description: "Storage costs increasing at ${{ $value }}/hour"

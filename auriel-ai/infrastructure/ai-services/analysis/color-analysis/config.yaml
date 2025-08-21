@@ -1,0 +1,27 @@
+service:
+  name: "color-analysis"
+  version: "1.0.0"
+  port: 8008
+  
+analysis:
+  palette_size: 8
+  color_extraction: "kmeans"
+  harmony_types: ["monochromatic", "analogous", "complementary", "triadic", "split_complementary"]
+  emotional_mapping: true
+  brand_detection: true
+
+processing:
+  frame_sampling: 60
+  color_space: "lab"
+  clustering_algorithm: "kmeans++"
+  temperature_analysis: true
+
+resources:
+  cpu_limit: "2"
+  memory_limit: "2.5Gi"
+  gpu_memory: "1Gi"
+
+monitoring:
+  metrics_port: 9008
+  log_level: "INFO"
+  prometheus_enabled: true

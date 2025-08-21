@@ -1,0 +1,32 @@
+[core]
+    remote = s3-storage
+    autostage = true
+    analytics = false
+    check_update = false
+
+['remote "s3-storage"']
+    url = s3://aurielai-data/dvc-storage
+    endpointurl = https://s3.us-west-2.amazonaws.com
+    region = us-west-2
+    profile = aurielai
+
+['remote "backup"']
+    url = s3://aurielai-backup/dvc-storage
+    endpointurl = https://s3.us-west-2.amazonaws.com
+    region = us-east-1
+    profile = aurielai-backup
+
+[cache]
+    type = symlink
+    protected = true
+    shared = group
+    
+[state]
+    row_limit = 10000000
+    row_cleanup_quota = 50
+
+[index]
+    dir = .dvc/cache/index
+    
+[plots]
+    html_template = .dvc/plots/default.html

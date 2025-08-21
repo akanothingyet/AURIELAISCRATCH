@@ -1,0 +1,31 @@
+service:
+  name: "speech-to-text"
+  version: "1.0.0"
+  port: 8011
+
+model:
+  default_size: "base"  # tiny, base, small, medium, large
+  language_detection: true
+  supported_languages: ["en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "zh"]
+  
+processing:
+  chunk_length: 30  # seconds
+  overlap: 5  # seconds
+  vad_enabled: true  # voice activity detection
+  noise_reduction: true
+
+transcription:
+  include_timestamps: true
+  word_level_timestamps: true
+  confidence_threshold: 0.7
+  speaker_diarization: false
+
+resources:
+  cpu_limit: "4"
+  memory_limit: "6Gi"
+  gpu_memory: "3Gi"
+
+monitoring:
+  metrics_port: 9011
+  log_level: "INFO"
+  prometheus_enabled: true

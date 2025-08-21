@@ -1,0 +1,34 @@
+service:
+  name: "copyright-checker"
+  version: "1.0.0"
+  port: 8043
+  
+model:
+  name: "content_id_model"
+  fingerprint_resolution: "medium"
+  audio_sample_rate: 22050
+  visual_hash_size: 256
+
+detection:
+  sensitivity_levels:
+    - "low"
+    - "medium"
+    - "high"
+  audio_matching_threshold: 0.85
+  visual_matching_threshold: 0.80
+  logo_detection_threshold: 0.75
+
+databases:
+  content_id_enabled: true
+  trademark_db_enabled: true
+  music_fingerprint_enabled: true
+  
+resources:
+  cpu_limit: "4"
+  memory_limit: "8Gi"
+  gpu_memory: "3Gi"
+
+monitoring:
+  metrics_port: 9043
+  log_level: "INFO"
+  prometheus_enabled: true

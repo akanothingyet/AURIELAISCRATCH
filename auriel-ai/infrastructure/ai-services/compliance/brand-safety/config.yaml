@@ -1,0 +1,46 @@
+service:
+  name: "brand-safety"
+  version: "1.0.0"
+  port: 8048
+  
+model:
+  name: "brand_safety_classifier"
+  sentiment_model: "roberta-sentiment"
+  political_threshold: 0.6
+  violence_threshold: 0.7
+  controversy_threshold: 0.65
+
+brand_categories:
+  general:
+    risk_tolerance: 0.7
+  luxury:
+    risk_tolerance: 0.9
+  family:
+    risk_tolerance: 0.95
+  tech:
+    risk_tolerance: 0.6
+  finance:
+    risk_tolerance: 0.85
+
+safety:
+  levels:
+    - "permissive"
+    - "standard"
+    - "strict"
+  risk_categories:
+    - "political"
+    - "violence"
+    - "disaster"
+    - "crime"
+    - "misinformation"
+    - "controversy"
+
+resources:
+  cpu_limit: "3"
+  memory_limit: "5Gi"
+  gpu_memory: "2Gi"
+
+monitoring:
+  metrics_port: 9048
+  log_level: "INFO"
+  prometheus_enabled: true

@@ -1,0 +1,99 @@
+{
+  "dashboard": {
+    "title": "AurielAI ML Metrics Dashboard",
+    "description": "Machine learning model performance and training metrics",
+    "version": "1.0.0",
+    "timezone": "browser",
+    "refresh": "30s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Model Accuracy Overview",
+        "type": "bargauge",
+        "gridPos": {"h": 6, "w": 24, "x": 0, "y": 0},
+        "targets": [],
+        "description": "Current accuracy for all deployed models"
+      },
+      {
+        "id": 2,
+        "title": "Inference Latency",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+        "targets": [],
+        "description": "Model inference time by service"
+      },
+      {
+        "id": 3,
+        "title": "GPU Utilization",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+        "targets": [],
+        "description": "GPU usage across AI services"
+      },
+      {
+        "id": 4,
+        "title": "Model Drift Detection",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 14},
+        "targets": [],
+        "description": "Drift score over time for each model"
+      },
+      {
+        "id": 5,
+        "title": "Training Progress",
+        "type": "table",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 14},
+        "targets": [],
+        "description": "Active training jobs status"
+      },
+      {
+        "id": 6,
+        "title": "Confidence Scores",
+        "type": "histogram",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 22},
+        "targets": [],
+        "description": "Distribution of model confidence scores"
+      },
+      {
+        "id": 7,
+        "title": "Feature Importance",
+        "type": "piechart",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 22},
+        "targets": [],
+        "description": "Top features by importance"
+      },
+      {
+        "id": 8,
+        "title": "Model Version Performance",
+        "type": "table",
+        "gridPos": {"h": 6, "w": 24, "x": 0, "y": 30},
+        "targets": [],
+        "description": "Comparison of model versions in production"
+      },
+      {
+        "id": 9,
+        "title": "Data Pipeline Status",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 8, "x": 0, "y": 36},
+        "targets": [],
+        "description": "Data processing pipeline health"
+      },
+      {
+        "id": 10,
+        "title": "Experiment Tracking",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 8, "x": 8, "y": 36},
+        "targets": [],
+        "description": "Active MLflow experiments"
+      },
+      {
+        "id": 11,
+        "title": "Model Registry",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 8, "x": 16, "y": 36},
+        "targets": [],
+        "description": "Models in registry"
+      }
+    ]
+  }
+}

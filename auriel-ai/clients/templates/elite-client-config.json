@@ -1,0 +1,234 @@
+{
+  "client_template": {
+    "tier": "elite",
+    "name": "Elite Client Template",
+    "description": "Template configuration for elite tier clients",
+    "version": "1.0.0"
+  },
+  
+  "profile_settings": {
+    "tier": "elite",
+    "monthly_quota_hours": 500,
+    "sla_hours": 12,
+    "auto_approval_threshold": 0.95,
+    "quality_target": "excellent",
+    "priority_boost": 1.5,
+    
+    "contact_preferences": {
+      "primary_contact_method": "phone",
+      "notification_frequency": "real_time",
+      "reporting_schedule": "weekly",
+      "escalation_enabled": true
+    },
+    
+    "support_level": {
+      "dedicated_manager": true,
+      "priority_phone_support": true,
+      "custom_integration_support": true,
+      "emergency_contact": true
+    }
+  },
+  
+  "brand_guidelines": {
+    "logo_requirements": {
+      "include_logo": true,
+      "logo_position": "bottom_right",
+      "logo_opacity": 0.8,
+      "logo_size_percent": 5
+    },
+    
+    "color_palette": {
+      "primary_color": "#1a1a1a",
+      "secondary_color": "#ffffff",
+      "accent_color": "#3b82f6",
+      "brand_colors": []
+    },
+    
+    "typography": {
+      "primary_font": "Inter",
+      "secondary_font": "JetBrains Mono",
+      "title_style": "bold",
+      "subtitle_style": "medium"
+    },
+    
+    "visual_style": {
+      "overall_mood": "professional",
+      "color_grading_style": "cinematic",
+      "transition_style": "smooth",
+      "pacing_preference": "dynamic"
+    }
+  },
+  
+  "ai_model_preferences": {
+    "scene_detection": {
+      "model_version": "latest",
+      "sensitivity": "high",
+      "min_scene_length": 2.0
+    },
+    
+    "object_detection": {
+      "model_version": "yolo_v8_large",
+      "confidence_threshold": 0.85,
+      "track_people": true,
+      "track_objects": true
+    },
+    
+    "text_generation": {
+      "creativity_level": "balanced",
+      "tone": "professional",
+      "language": "en",
+      "include_emojis": false
+    },
+    
+    "thumbnail_generation": {
+      "style": "professional",
+      "include_faces": true,
+      "text_overlay": true,
+      "aspect_ratios": ["16:9", "9:16", "1:1"]
+    },
+    
+    "quality_enhancement": {
+      "upscaling_enabled": true,
+      "noise_reduction": "aggressive",
+      "color_enhancement": true,
+      "stabilization": true
+    }
+  },
+  
+  "platform_optimization": {
+    "default_platforms": ["youtube", "linkedin"],
+    
+    "youtube": {
+      "max_duration": 600,
+      "aspect_ratio": "16:9",
+      "quality": "1080p",
+      "thumbnail_style": "professional",
+      "seo_optimization": true
+    },
+    
+    "linkedin": {
+      "max_duration": 180,
+      "aspect_ratio": "16:9",
+      "quality": "1080p",
+      "captions_required": true,
+      "professional_tone": true
+    },
+    
+    "instagram": {
+      "max_duration": 60,
+      "aspect_ratio": "9:16",
+      "quality": "1080p",
+      "trending_hashtags": true,
+      "story_format": true
+    },
+    
+    "tiktok": {
+      "max_duration": 60,
+      "aspect_ratio": "9:16",
+      "quality": "1080p",
+      "trending_sounds": false,
+      "viral_optimization": false
+    }
+  },
+  
+  "processing_workflow": {
+    "quality_gates": {
+      "initial_analysis": {
+        "required": true,
+        "min_quality_score": 0.8
+      },
+      
+      "mid_processing_review": {
+        "required": true,
+        "manual_review_threshold": 0.9
+      },
+      
+      "final_approval": {
+        "required": true,
+        "client_review_required": false,
+        "auto_approve_above": 0.95
+      }
+    },
+    
+    "processing_priorities": {
+      "speed_vs_quality": "quality",
+      "ai_model_selection": "best_available",
+      "resource_allocation": "premium"
+    },
+    
+    "output_requirements": {
+      "formats": ["mp4", "mov"],
+      "quality_levels": ["1080p", "4k"],
+      "include_source_files": true,
+      "include_project_files": true,
+      "delivery_method": "secure_download"
+    }
+  },
+  
+  "analytics_and_reporting": {
+    "performance_tracking": {
+      "track_engagement_metrics": true,
+      "track_view_duration": true,
+      "track_conversion_rates": true,
+      "competitive_analysis": true
+    },
+    
+    "reporting_preferences": {
+      "frequency": "weekly",
+      "format": "pdf_and_dashboard",
+      "include_recommendations": true,
+      "include_trend_analysis": true
+    },
+    
+    "data_retention": {
+      "raw_video_retention_days": 365,
+      "processed_video_retention_days": 730,
+      "analytics_retention_days": 1095
+    }
+  },
+  
+  "security_and_compliance": {
+    "data_protection": {
+      "encryption_at_rest": true,
+      "encryption_in_transit": true,
+      "access_logging": true,
+      "gdpr_compliance": true
+    },
+    
+    "content_restrictions": {
+      "copyright_checking": "strict",
+      "content_moderation": "professional",
+      "brand_safety": "high",
+      "platform_compliance": "all"
+    },
+    
+    "access_control": {
+      "multi_factor_authentication": true,
+      "ip_restrictions": false,
+      "api_key_rotation": "quarterly",
+      "audit_trail": true
+    }
+  },
+  
+  "custom_features": {
+    "white_labeling": {
+      "available": false,
+      "custom_branding": false,
+      "custom_domain": false
+    },
+    
+    "integrations": {
+      "cms_integration": ["wordpress", "drupal"],
+      "social_media_automation": true,
+      "analytics_integration": ["google_analytics", "adobe_analytics"],
+      "crm_integration": ["salesforce", "hubspot"]
+    },
+    
+    "experimental_features": {
+      "beta_access": true,
+      "custom_model_training": false,
+      "advanced_ai_features": true,
+      "real_time_processing": false
+    }
+  }
+}

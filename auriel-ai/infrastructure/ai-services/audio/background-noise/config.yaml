@@ -1,0 +1,5 @@
+service:
+  name: "background-noise"
+  port: 8016
+noise_threshold: 0.3
+detection_window: 1.0  # seconds

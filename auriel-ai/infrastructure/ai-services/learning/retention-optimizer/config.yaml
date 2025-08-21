@@ -1,0 +1,46 @@
+service:
+  name: "retention-optimizer"
+  version: "1.0.0"
+  port: 8056
+  
+model:
+  name: "retention_optimization_model"
+  attention_model: "attention_curve_predictor"
+  pacing_model: "pacing_optimizer"
+  hook_model: "hook_effectiveness_scorer"
+
+optimization:
+  focus_areas:
+    - "overall"
+    - "beginning"
+    - "middle"
+    - "end"
+  retention_targets:
+    youtube: 0.6
+    tiktok: 0.8
+    instagram: 0.7
+  critical_points:
+    - 15  # seconds
+    - 30
+    - 60
+    - 180
+
+analysis:
+  drop_off_threshold: 0.1  # 10% drop in attention
+  hook_timing: [0, 5, 15]  # seconds
+  pacing_windows: 30  # seconds
+  engagement_factors:
+    - "visual_interest"
+    - "audio_engagement"
+    - "content_novelty"
+    - "emotional_hooks"
+
+resources:
+  cpu_limit: "5"
+  memory_limit: "8Gi"
+  gpu_memory: "4Gi"
+
+monitoring:
+  metrics_port: 9056
+  log_level: "INFO"
+  prometheus_enabled: true

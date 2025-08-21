@@ -1,0 +1,143 @@
+# DVC Remote Storage Configuration for AurielAI
+# Manages video and model versioning for elite clients
+
+production:
+  s3:
+    bucket: aurielai-production-data
+    region: us-west-2
+    endpoint_url: https://s3.us-west-2.amazonaws.com
+    use_ssl: true
+    sse: AES256
+    acl: private
+    
+    # Storage classes for cost optimization
+    storage_class:
+      videos: INTELLIGENT_TIERING
+      models: STANDARD_IA
+      features: STANDARD
+      metrics: STANDARD
+    
+    # Lifecycle policies
+    lifecycle:
+      raw_videos:
+        transition_to_glacier: 90  # days
+        expiration: 365  # days
+      processed_videos:
+        transition_to_ia: 30
+        transition_to_glacier: 180
+      models:
+        keep_versions: 10
+        transition_old_versions_to_ia: 7
+
+staging:
+  s3:
+    bucket: aurielai-staging-data
+    region: us-west-2
+    endpoint_url: https://s3.us-west-2.amazonaws.com
+    use_ssl: true
+    
+    # Less strict retention for staging
+    lifecycle:
+      all_objects:
+        expiration: 30  # days
+
+development:
+  local:
+    path: /data/dvc-cache
+    
+  # Optional MinIO for local S3-compatible storage
+  minio:
+    endpoint_url: http://localhost:9000
+    bucket: aurielai-dev
+    access_key_id: minioadmin
+    secret_access_key: minioadmin
+    use_ssl: false
+
+backup:
+  s3:
+    bucket: aurielai-backup-data
+    region: us-east-1  # Different region for redundancy
+    endpoint_url: https://s3.us-east-1.amazonaws.com
+    use_ssl: true
+    sse: aws:kms
+    sse_kms_key_id: ${BACKUP_KMS_KEY_ID}
+    
+    # Immutable backups
+    object_lock:
+      enabled: true
+      mode: GOVERNANCE
+      retention_days: 90
+
+# Cache settings
+cache:
+  # Local cache size limits
+  size_limit_gb: 500
+  
+  # Cache eviction policy
+  eviction_policy: lru  # least recently used
+  
+  # Shared cache for team
+  shared_cache:
+    enabled: true
+    path: /shared/dvc-cache
+    group: aurielai-team
+
+# Performance tuning
+performance:
+  # Parallel uploads/downloads
+  jobs: 4
+  
+  # Chunk size for large files
+  chunk_size_mb: 64
+  
+  # Retry policy
+  retry:
+    max_attempts: 3
+    backoff_factor: 2
+    
+  # Bandwidth limits (MB/s)
+  bandwidth:
+    upload_limit: 100
+    download_limit: 200
+
+# Data organization
+structure:
+  # Directory structure in remote
+  videos:
+    raw: /videos/raw/{client_id}/{year}/{month}/{day}/
+    processed: /videos/processed/{client_id}/{video_id}/
+    clips: /videos/clips/{platform}/{video_id}/
+    
+  models:
+    trained: /models/{service_name}/{version}/
+    checkpoints: /models/{service_name}/checkpoints/{experiment_id}/
+    
+  features:
+    extracted: /features/{video_id}/
+    preprocessed: /features/preprocessed/{dataset_id}/
+    
+  datasets:
+    training: /datasets/training/{dataset_id}/
+    validation: /datasets/validation/{dataset_id}/
+    test: /datasets/test/{dataset_id}/
+
+# Access control
+access:
+  # IAM roles for different operations
+  roles:
+    data_scientist:
+      - s3:GetObject
+      - s3:PutObject
+      - s3:ListBucket
+    ml_engineer:
+      - s3:GetObject
+      - s3:PutObject
+      - s3:DeleteObject
+      - s3:ListBucket
+    admin:
+      - s3:*
+      
+  # IP restrictions for production
+  ip_whitelist:
+    - 10.0.0.0/8
+    - 192.168.1.0/24

@@ -1,0 +1,158 @@
+# Supabase Staging Configuration
+# AurielAI - Elite AI-powered video editing service
+
+environment: staging
+
+supabase:
+  project_id: aurielai-staging
+  api_url: https://aurielai-staging.supabase.co
+  anon_key: ${STAGING_SUPABASE_ANON_KEY}
+  service_key: ${STAGING_SUPABASE_SERVICE_KEY}
+  
+  features:
+    realtime: enabled
+    storage: enabled
+    edge_functions: enabled
+    auth: enabled
+
+database:
+  host: db.aurielai-staging.supabase.co
+  port: 5432
+  name: postgres
+  user: postgres
+  password: ${STAGING_DB_PASSWORD}
+  
+  pool:
+    min_connections: 5
+    max_connections: 20
+    idle_timeout: 300
+    
+  options:
+    ssl_mode: require
+    statement_timeout: 60s
+    lock_timeout: 15s
+
+storage:
+  buckets:
+    - name: videos
+      public: false
+      file_size_limit: 5GB
+      allowed_mime_types:
+        - video/mp4
+        - video/quicktime
+        - video/x-msvideo
+        - video/webm
+        
+    - name: thumbnails
+      public: true
+      file_size_limit: 20MB
+      allowed_mime_types:
+        - image/jpeg
+        - image/png
+        - image/webp
+        - image/gif
+        
+    - name: models
+      public: false
+      file_size_limit: 10GB
+      allowed_mime_types:
+        - application/octet-stream
+        - application/x-pytorch
+        - application/x-tensorflow
+        - application/x-onnx
+        
+    - name: exports
+      public: false
+      file_size_limit: 20GB
+      allowed_mime_types:
+        - video/*
+        - application/zip
+        - application/x-tar
+
+auth:
+  enable_signup: false
+  enable_anonymous_sign_ins: false
+  
+  jwt:
+    secret: ${STAGING_JWT_SECRET}
+    expiry: 7200
+    
+  email:
+    enable_signup: false
+    enable_confirmations: true
+    
+  providers:
+    - email
+    - github
+
+realtime:
+  enabled: true
+  max_connections: 200
+  
+  channels:
+    - processing_updates
+    - analysis_complete
+    - performance_milestone
+    - system_alerts
+    - staging_tests
+
+edge_functions:
+  enabled: true
+  deploy_hook: ${STAGING_FUNCTIONS_DEPLOY_KEY}
+  
+  functions:
+    - name: video-metadata
+      path: ./supabase/functions/video-metadata
+      verify_jwt: true
+      timeout: 30
+      
+    - name: performance-tracker
+      path: ./supabase/functions/performance-tracker
+      verify_jwt: true
+      timeout: 30
+
+monitoring:
+  metrics:
+    enabled: true
+    port: 9091
+    endpoint: https://metrics-staging.aurielai.com
+    
+  logging:
+    level: info
+    format: json
+    destination: cloudwatch
+    
+  tracing:
+    enabled: true
+    sample_rate: 0.5
+    endpoint: https://tracing-staging.aurielai.com
+
+performance:
+  cdn:
+    enabled: true
+    provider: cloudflare
+    
+  caching:
+    enabled: true
+    ttl: 3600
+    
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 100
+
+security:
+  ip_whitelist:
+    enabled: false
+    
+  api_keys:
+    rotation_days: 90
+    
+  audit_logging:
+    enabled: true
+    retention_days: 90
+
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  retention_days: 30
+  destination: s3://aurielai-staging-backups

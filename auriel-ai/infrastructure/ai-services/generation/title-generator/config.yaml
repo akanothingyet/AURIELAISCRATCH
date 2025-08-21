@@ -1,0 +1,5 @@
+service:
+  name: "title-generator"
+  port: 8020
+platforms: ["tiktok", "youtube", "instagram"]
+styles: ["viral", "clickbait", "informative", "emotional"]

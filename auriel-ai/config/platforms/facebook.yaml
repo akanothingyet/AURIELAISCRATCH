@@ -1,0 +1,355 @@
+# Facebook Platform Configuration
+# Settings for Facebook video content and advertising integration
+
+platform:
+  name: "facebook"
+  display_name: "Facebook"
+  api_version: "v18.0"
+  base_url: "https://graph.facebook.com/v18.0"
+
+# Content Specifications
+content_specs:
+  video:
+    formats: ["mp4", "mov", "avi"]
+    max_size_gb: 10
+    max_duration_seconds: 14400  # 4 hours
+    min_duration_seconds: 1
+    
+    resolution:
+      minimum: "720x480"
+      recommended: "1920x1080"
+      maximum: "4096x2304"
+      aspect_ratios: ["16:9", "1:1", "4:5", "9:16"]
+    
+    framerate:
+      minimum: 23
+      recommended: 30
+      maximum: 60
+    
+    bitrate:
+      1080p: 8000  # kbps
+      720p: 4000   # kbps
+    
+    codec:
+      video: ["h264", "h265"]
+      audio: ["aac", "mp3"]
+
+  reels:
+    formats: ["mp4", "mov"]
+    max_size_mb: 100
+    max_duration_seconds: 90
+    min_duration_seconds: 3
+    
+    resolution: "1080x1920"  # 9:16 vertical
+    aspect_ratio: "9:16"
+    orientation: "vertical"
+
+  stories:
+    formats: ["mp4", "mov", "jpg", "png"]
+    max_size_mb: 100
+    duration_seconds: 20  # Auto-advance
+    resolution: "1080x1920"
+    aspect_ratio: "9:16"
+
+  live_video:
+    max_duration_hours: 8
+    resolution: "1920x1080"
+    bitrate_recommended: 4000  # kbps
+    framerate: 30
+
+# Metadata and Content
+metadata:
+  post_text:
+    max_length: 63206
+    recommended_length: 80  # Higher engagement
+    optimal_range: [40, 80]
+    
+    best_practices:
+      - "hook_first_sentence"
+      - "storytelling_approach"
+      - "call_to_action"
+      - "conversation_starter"
+  
+  hashtags:
+    max_recommended: 3
+    effectiveness: "lower_than_other_platforms"
+    usage: "strategic_only"
+  
+  video_description:
+    max_length: 2000
+    seo_importance: "high"
+    keywords_recommended: 5
+
+# Algorithm Optimization
+algorithm:
+  news_feed:
+    ranking_factors:
+      meaningful_social_interactions:
+        weight: 0.35
+        prioritizes: ["comments", "shares", "reactions"]
+        family_friends_boost: 2.0
+      
+      informative_content:
+        weight: 0.25
+        includes: ["time_spent", "completion_rate"]
+        educational_bonus: 0.15
+      
+      authenticity:
+        weight: 0.2
+        original_content_bonus: 0.3
+        spam_penalty: -0.5
+      
+      recency:
+        weight: 0.1
+        decay_hours: 24
+        breaking_news_boost: 0.4
+      
+      personalization:
+        weight: 0.1
+        user_interests: "machine_learning"
+        behavior_prediction: "advanced"
+
+  video_algorithm:
+    watch_time:
+      importance: "critical"
+      completion_rate_target: 0.7  # 70%
+      replay_detection: true
+    
+    engagement_velocity:
+      critical_window_minutes: 30
+      viral_threshold_shares: 100
+      exponential_growth_detection: true
+    
+    audience_retention:
+      drop_off_analysis: "second_by_second"
+      retention_checkpoints: [0.1, 0.25, 0.5, 0.75, 0.95]
+
+# Content Strategy
+content_strategy:
+  optimal_posting:
+    times:
+      weekdays: ["09:00", "15:00", "21:00"]
+      weekends: ["12:00", "14:00", "15:00"]
+      timezone: "audience_majority"
+    
+    frequency: "3-5 posts per week"
+    consistency: "more_important_than_frequency"
+  
+  content_types:
+    high_engagement:
+      - "native_video"
+      - "user_generated_content"
+      - "behind_the_scenes"
+      - "educational_content"
+      - "community_posts"
+      - "live_videos"
+    
+    format_performance:
+      native_video: 1.0      # baseline
+      uploaded_video: 0.8
+      youtube_links: 0.3     # heavily penalized
+      external_links: 0.5
+      images: 0.6
+      text_only: 0.7
+
+  audience_engagement:
+    response_time_target_hours: 1
+    conversation_starters: "highly_effective"
+    community_building: "long_term_strategy"
+    group_participation: "organic_reach_boost"
+
+# Facebook Features
+platform_features:
+  facebook_reels:
+    algorithm_boost: 0.4  # 40% more reach
+    cross_platform_sync: "instagram_integration"
+    monetization: "reels_play_bonus"
+    optimal_length_seconds: [15, 30]
+  
+  facebook_stories:
+    ephemeral_content: "24_hour_lifespan"
+    story_highlights: "permanent_showcase"
+    audience_targeting: "precise"
+  
+  facebook_groups:
+    organic_reach: "higher_than_pages"
+    community_building: "primary_tool"
+    content_distribution: "member_focused"
+    moderation_tools: "comprehensive"
+  
+  facebook_events:
+    discovery_mechanism: "location_interest_based"
+    live_streaming_integration: "seamless"
+    attendance_tracking: "detailed"
+  
+  facebook_marketplace:
+    product_visibility: "local_global"
+    integration: "catalog_sync"
+    advertising_support: "dynamic_ads"
+
+# Advertising Integration
+advertising:
+  ad_formats:
+    video_ads:
+      - "in_stream"
+      - "feed_video"
+      - "stories"
+      - "reels"
+      - "instant_articles"
+    
+    interactive_ads:
+      - "playable_ads"
+      - "augmented_reality"
+      - "collection_ads"
+      - "dynamic_ads"
+  
+  targeting:
+    demographic: "detailed"
+    interest_based: "extensive_categories"
+    behavioral: "facebook_pixel_tracking"
+    custom_audiences: "email_website_app"
+    lookalike_audiences: "ai_powered"
+  
+  campaign_objectives:
+    awareness: ["brand_awareness", "reach"]
+    consideration: ["traffic", "engagement", "app_installs", "video_views", "lead_generation", "messages"]
+    conversion: ["conversions", "catalog_sales", "store_traffic"]
+
+# Analytics and Insights
+analytics:
+  page_insights:
+    - "page_views"
+    - "page_likes"
+    - "reach"
+    - "post_engagements"
+    - "video_metrics"
+    - "audience_demographics"
+  
+  video_insights:
+    - "video_views"
+    - "video_views_10s"
+    - "video_views_95_percent"
+    - "video_complete_views"
+    - "video_retention_graph"
+    - "video_engagement"
+  
+  audience_insights:
+    - "demographics"
+    - "interests"
+    - "behavior"
+    - "activity"
+    - "household_income"
+    - "life_events"
+  
+  performance_benchmarks:
+    engagement_rate:
+      excellent: 0.09    # 9%
+      good: 0.063       # 6.3%
+      average: 0.063    # 6.3%
+    
+    video_completion_rate:
+      excellent: 0.85    # 85%
+      good: 0.7         # 70%
+      average: 0.5      # 50%
+
+# Creator Tools
+creator_tools:
+  creator_studio:
+    content_management: "comprehensive"
+    scheduling: "advanced"
+    insights: "detailed"
+    monetization: "integrated"
+  
+  content_creation:
+    - "video_creation_kit"
+    - "slideshow_creation"
+    - "canvas_ads"
+    - "instant_articles"
+  
+  live_streaming:
+    - "producer_tools"
+    - "multistreaming"
+    - "guest_interviews"
+    - "screen_sharing"
+  
+  community_management:
+    - "inbox_unified"
+    - "automated_responses"
+    - "comment_moderation"
+    - "audience_insights"
+
+# Monetization
+monetization:
+  in_stream_ads:
+    requirements:
+      followers_minimum: 1000
+      watch_hours_60_days: 600000  # minutes
+      content_guidelines_compliance: true
+    
+    revenue_sharing: 0.55  # 55% to creator
+    ad_break_placement: "mid_roll_only"
+    minimum_video_duration: 180  # 3 minutes
+  
+  reels_play:
+    performance_based: true
+    geography_dependent: true
+    monthly_payouts: true
+  
+  branded_content:
+    partnership_library: "brand_collaboration_manager"
+    disclosure_tools: "built_in"
+    performance_tracking: "comprehensive"
+  
+  fan_subscriptions:
+    monthly_pricing: "creator_defined"
+    exclusive_content: "subscriber_only"
+    badges_and_recognition: "visual_indicators"
+
+# API Configuration
+api:
+  graph_api:
+    version: "v18.0"
+    rate_limits:
+      app_level: "200 calls per user per hour"
+      user_level: "25000 calls per app per hour"
+  
+  marketing_api:
+    campaign_management: "full_crud"
+    reporting: "comprehensive"
+    automation: "rule_based"
+  
+  pages_api:
+    content_publishing: "text_image_video"
+    insights_access: "detailed_metrics"
+    messaging: "automated_responses"
+
+# Compliance
+compliance:
+  community_standards:
+    - "violence_incitement"
+    - "dangerous_organizations"
+    - "bullying_harassment"
+    - "adult_nudity_sexual_activity"
+    - "hate_speech"
+    - "violent_graphic_content"
+  
+  advertising_policies:
+    prohibited_content:
+      - "illegal_products"
+      - "discriminatory_practices"
+      - "tobacco_products"
+      - "weapons_explosives"
+      - "adult_products"
+    
+    restricted_content:
+      - "alcohol"
+      - "dating"
+      - "gambling"
+      - "healthcare"
+      - "political_ads"
+  
+  data_privacy:
+    gdpr_compliance: "required_eu"
+    ccpa_compliance: "required_california"
+    data_processing_agreement: "business_required"
+    user_consent: "explicit_opt_in"

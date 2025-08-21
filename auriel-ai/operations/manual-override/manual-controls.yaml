@@ -1,0 +1,382 @@
+# Manual Control Configuration for AurielAI Operations
+# Defines available manual controls, permissions, and safety constraints
+
+# Service Control Configuration
+service_controls:
+  available_actions:
+    start:
+      description: "Start a stopped service"
+      risk_level: "medium"
+      approval_required: false
+      auto_rollback: false
+      max_duration_minutes: null
+      
+    stop:
+      description: "Gracefully stop a running service"
+      risk_level: "high"
+      approval_required: true
+      auto_rollback: true
+      max_duration_minutes: 120
+      
+    restart:
+      description: "Restart a service (stop + start)"
+      risk_level: "high"
+      approval_required: true
+      auto_rollback: false
+      max_duration_minutes: 30
+      
+    configure:
+      description: "Update service runtime configuration"
+      risk_level: "medium"
+      approval_required: false
+      auto_rollback: true
+      max_duration_minutes: 60
+      
+    scale:
+      description: "Scale service instances up or down"
+      risk_level: "medium"
+      approval_required: true
+      auto_rollback: false
+      max_duration_minutes: null
+
+  service_categories:
+    critical:
+      services:
+        - "api-gateway"
+        - "auth-service"
+        - "processing-orchestrator"
+        - "database-proxy"
+      additional_approvals: 1
+      notification_required: true
+      maintenance_window_only: true
+      
+    high_priority:
+      services:
+        - "scene-detector"
+        - "thumbnail-generator"
+        - "performance-predictor"
+        - "video-processor"
+      additional_approvals: 0
+      notification_required: true
+      maintenance_window_only: false
+      
+    standard:
+      services:
+        - "text-detection"
+        - "logo-recognition"
+        - "metadata-generator"
+      additional_approvals: 0
+      notification_required: false
+      maintenance_window_only: false
+
+# Processing Pipeline Controls
+processing_controls:
+  available_overrides:
+    halt_processing:
+      description: "Stop all processing for a client or video"
+      risk_level: "high"
+      approval_required: true
+      auto_resume: false
+      max_duration_minutes: 240
+      
+    priority_boost:
+      description: "Increase processing priority for urgent requests"
+      risk_level: "low"
+      approval_required: false
+      auto_resume: true
+      max_duration_minutes: 60
+      
+    quality_boost:
+      description: "Use highest quality models regardless of tier"
+      risk_level: "medium"
+      approval_required: true
+      auto_resume: true
+      max_duration_minutes: 120
+      
+    manual_review:
+      description: "Flag content for mandatory manual review"
+      risk_level: "low"
+      approval_required: false
+      auto_resume: false
+      max_duration_minutes: null
+      
+    bypass_limits:
+      description: "Temporarily bypass client rate limits"
+      risk_level: "high"
+      approval_required: true
+      auto_resume: true
+      max_duration_minutes: 30
+
+  client_impact_levels:
+    platinum:
+      max_concurrent_overrides: 10
+      priority_weight: 3
+      notification_sla_minutes: 5
+      auto_approval_threshold: "low_risk"
+      
+    gold:
+      max_concurrent_overrides: 5
+      priority_weight: 2
+      notification_sla_minutes: 15
+      auto_approval_threshold: "low_risk"
+      
+    silver:
+      max_concurrent_overrides: 2
+      priority_weight: 1
+      notification_sla_minutes: 30
+      auto_approval_threshold: "none"
+      
+    trial:
+      max_concurrent_overrides: 1
+      priority_weight: 0.5
+      notification_sla_minutes: 60
+      auto_approval_threshold: "none"
+
+# Quality Control Overrides
+quality_controls:
+  available_actions:
+    approve:
+      description: "Manually approve flagged content"
+      risk_level: "medium"
+      approval_required: true
+      audit_required: true
+      reason_required: true
+      
+    reject:
+      description: "Reject content and prevent delivery"
+      risk_level: "medium"
+      approval_required: false
+      audit_required: true
+      reason_required: true
+      
+    flag:
+      description: "Flag content for review without blocking"
+      risk_level: "low"
+      approval_required: false
+      audit_required: true
+      reason_required: true
+      
+    reprocess:
+      description: "Force reprocessing with different parameters"
+      risk_level: "medium"
+      approval_required: true
+      audit_required: true
+      reason_required: true
+      
+    escalate:
+      description: "Escalate to senior review team"
+      risk_level: "low"
+      approval_required: false
+      audit_required: true
+      reason_required: true
+
+  quality_thresholds:
+    confidence_override:
+      minimum_operator_level: "senior"
+      threshold_range: [0.3, 0.9]
+      requires_justification: true
+      
+    aesthetic_score_override:
+      minimum_operator_level: "standard"
+      threshold_range: [0.4, 0.95]
+      requires_justification: true
+      
+    safety_score_override:
+      minimum_operator_level: "lead"
+      threshold_range: [0.8, 1.0]
+      requires_justification: true
+      additional_approval: true
+
+# Emergency Controls
+emergency_controls:
+  circuit_breakers:
+    global_emergency_stop:
+      description: "Stop all processing immediately"
+      activation_authority: ["cto", "operations_lead"]
+      notification_scope: "all_stakeholders"
+      auto_rollback: false
+      max_duration_minutes: 60
+      
+    service_isolation:
+      description: "Isolate a service from the network"
+      activation_authority: ["security_lead", "operations_lead"]
+      notification_scope: "technical_team"
+      auto_rollback: true
+      max_duration_minutes: 30
+      
+    client_suspension:
+      description: "Temporarily suspend all client processing"
+      activation_authority: ["client_success_lead", "operations_lead"]
+      notification_scope: "client_team"
+      auto_rollback: false
+      max_duration_minutes: 240
+
+  incident_response:
+    severity_levels:
+      critical:
+        auto_escalation: true
+        notification_delay_seconds: 0
+        required_responders: 3
+        max_response_time_minutes: 15
+        
+      high:
+        auto_escalation: false
+        notification_delay_seconds: 60
+        required_responders: 2
+        max_response_time_minutes: 60
+        
+      medium:
+        auto_escalation: false
+        notification_delay_seconds: 300
+        required_responders: 1
+        max_response_time_minutes: 240
+
+# Permission Management
+permissions:
+  operator_levels:
+    junior:
+      allowed_controls:
+        - "service:configure"
+        - "processing:priority_boost"
+        - "quality:flag"
+      max_risk_level: "low"
+      approval_bypass: false
+      
+    standard:
+      allowed_controls:
+        - "service:start"
+        - "service:configure"
+        - "processing:priority_boost"
+        - "processing:manual_review"
+        - "quality:flag"
+        - "quality:approve"
+      max_risk_level: "medium"
+      approval_bypass: false
+      
+    senior:
+      allowed_controls:
+        - "service:start"
+        - "service:stop"
+        - "service:restart"
+        - "service:configure"
+        - "processing:*"
+        - "quality:*"
+      max_risk_level: "high"
+      approval_bypass: true
+      bypass_conditions: ["low_risk", "emergency"]
+      
+    lead:
+      allowed_controls: ["*"]
+      max_risk_level: "critical"
+      approval_bypass: true
+      bypass_conditions: ["*"]
+
+  approval_workflow:
+    approval_chain:
+      low_risk: []
+      medium_risk: ["senior_operator"]
+      high_risk: ["operations_lead"]
+      critical: ["operations_lead", "cto"]
+      
+    approval_timeout:
+      low_risk: 300      # 5 minutes
+      medium_risk: 900   # 15 minutes
+      high_risk: 1800    # 30 minutes
+      critical: 3600     # 1 hour
+      
+    emergency_bypass:
+      enabled: true
+      required_authority: ["operations_lead", "cto"]
+      post_action_review: "mandatory"
+      notification_delay_seconds: 0
+
+# Safety Constraints
+safety_constraints:
+  rate_limiting:
+    controls_per_operator_per_hour: 20
+    high_risk_controls_per_day: 5
+    critical_controls_per_day: 2
+    
+  concurrent_limits:
+    active_overrides_per_service: 3
+    active_overrides_per_client: 5
+    active_overrides_global: 50
+    
+  validation_rules:
+    reason_min_length: 20
+    reason_max_length: 500
+    duration_validation: true
+    impact_assessment: "required_for_high_risk"
+    
+  rollback_protection:
+    auto_rollback_enabled: true
+    rollback_conditions:
+      - "error_rate_spike"
+      - "performance_degradation"
+      - "client_complaint"
+      - "timeout_exceeded"
+    
+    rollback_delay_minutes: 5
+    rollback_notification: true
+
+# Monitoring and Auditing
+monitoring:
+  audit_requirements:
+    all_controls: true
+    retention_days: 2555  # 7 years
+    real_time_logging: true
+    integrity_protection: true
+    
+  metrics:
+    - "controls_executed_per_hour"
+    - "controls_by_risk_level"
+    - "approval_time_avg"
+    - "rollback_rate"
+    - "operator_activity"
+    
+  alerting:
+    high_frequency_usage:
+      threshold: "10_controls_per_hour"
+      notification: "operations_lead"
+      
+    unusual_patterns:
+      threshold: "3_standard_deviations"
+      notification: "security_team"
+      
+    failed_approvals:
+      threshold: "5_failures_per_day"
+      notification: "operations_lead"
+      
+    emergency_control_usage:
+      threshold: "any_usage"
+      notification: "all_stakeholders"
+
+# Integration Settings
+integrations:
+  notification_channels:
+    slack:
+      webhook_url: "${SLACK_OPERATIONS_WEBHOOK}"
+      channels:
+        - "ops-alerts"
+        - "client-updates"
+        - "emergency"
+        
+    email:
+      smtp_config: "${EMAIL_SMTP_CONFIG}"
+      distribution_lists:
+        - "operations@aurielai.com"
+        - "leadership@aurielai.com"
+        
+    pagerduty:
+      integration_key: "${PAGERDUTY_INTEGRATION_KEY}"
+      escalation_policy: "operations_escalation"
+      
+  ticketing_system:
+    jira_integration: true
+    auto_ticket_creation: "high_risk_controls"
+    ticket_tracking: "mandatory_for_client_impact"
+    
+  change_management:
+    integration_enabled: true
+    change_request_required: "production_controls"
+    approval_integration: true

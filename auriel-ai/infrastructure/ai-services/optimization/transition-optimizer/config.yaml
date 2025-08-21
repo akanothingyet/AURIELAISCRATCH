@@ -1,0 +1,31 @@
+service:
+  name: "transition-optimizer"
+  version: "1.0.0"
+  port: 8036
+  
+model:
+  name: "transition_optimizer_model"
+  confidence_threshold: 0.7
+  analysis_frames: 10
+  transition_buffer: 1.0  # seconds
+
+optimization:
+  styles:
+    - "auto"
+    - "cut"
+    - "fade"
+    - "crossfade"
+    - "wipe"
+  motion_threshold: 0.3
+  color_match_weight: 0.4
+  flow_continuity_weight: 0.6
+
+resources:
+  cpu_limit: "3"
+  memory_limit: "5Gi"
+  gpu_memory: "2Gi"
+
+monitoring:
+  metrics_port: 9036
+  log_level: "INFO"
+  prometheus_enabled: true

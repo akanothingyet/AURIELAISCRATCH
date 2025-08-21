@@ -1,0 +1,244 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_version:
+        description: 'Version to deploy (must be tested in staging)'
+        required: true
+      confirmation:
+        description: 'Type "DEPLOY" to confirm production deployment'
+        required: true
+
+env:
+  PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
+  DOCKER_REGISTRY: ${{ secrets.DOCKER_REGISTRY }}
+
+jobs:
+  validate-deployment:
+    name: Validate Deployment Request
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Validate confirmation
+      if: github.event.inputs.confirmation != 'DEPLOY'
+      run: |
+        echo "Deployment cancelled - confirmation not provided"
+        exit 1
+    
+    - name: Check if version exists in staging
+      run: |
+        # TODO: Verify version has been tested in staging
+        echo "Validating version ${{ github.event.inputs.deploy_version }}"
+
+  backup-production:
+    name: Backup Production Data
+    runs-on: ubuntu-latest
+    needs: validate-deployment
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Trigger production backup
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ env.PRODUCTION_HOST }}
+        username: ${{ secrets.PRODUCTION_USER }}
+        key: ${{ secrets.PRODUCTION_SSH_KEY }}
+        script: |
+          cd /opt/aurielai/production
+          
+          # Create backup timestamp
+          BACKUP_TIME=$(date +%Y%m%d_%H%M%S)
+          
+          # Backup database
+          docker-compose exec -T postgres pg_dump -U postgres aurielai > /backups/db_backup_${BACKUP_TIME}.sql
+          
+          # Backup volumes
+          docker run --rm -v aurielai_videos:/data -v /backups:/backup alpine tar czf /backup/videos_${BACKUP_TIME}.tar.gz /data
+          docker run --rm -v aurielai_models:/data -v /backups:/backup alpine tar czf /backup/models_${BACKUP_TIME}.tar.gz /data
+          
+          # Backup configurations
+          tar czf /backups/config_${BACKUP_TIME}.tar.gz config/
+          
+          echo "Backup completed: ${BACKUP_TIME}"
+
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: backup-production
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Copy deployment files
+      uses: appleboy/scp-action@master
+      with:
+        host: ${{ env.PRODUCTION_HOST }}
+        username: ${{ secrets.PRODUCTION_USER }}
+        key: ${{ secrets.PRODUCTION_SSH_KEY }}
+        source: "docker-compose.yml,docker-compose.production.yml,.env.production"
+        target: "/opt/aurielai/production"
+    
+    - name: Deploy services with blue-green strategy
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ env.PRODUCTION_HOST }}
+        username: ${{ secrets.PRODUCTION_USER }}
+        key: ${{ secrets.PRODUCTION_SSH_KEY }}
+        script: |
+          cd /opt/aurielai/production
+          
+          # Set deployment version
+          export VERSION=${{ github.event.inputs.deploy_version }}
+          
+          # Pull new images
+          docker-compose -f docker-compose.yml -f docker-compose.production.yml pull
+          
+          # Blue-Green deployment for orchestrator
+          docker-compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps --scale orchestrator=2 orchestrator
+          sleep 30
+          
+          # Health check new instances
+          if curl -f http://localhost:8000/health; then
+            echo "New orchestrator instances healthy"
+            
+            # Remove old instances
+            docker-compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps orchestrator
+          else
+            echo "Health check failed, aborting deployment"
+            exit 1
+          fi
+          
+          # Rolling update for AI services
+          for service in $(docker-compose -f docker-compose.yml -f docker-compose.production.yml config --services | grep ai_); do
+            echo "Updating $service..."
+            docker-compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps $service
+            sleep 10
+          done
+          
+          # Cleanup
+          docker image prune -af --filter "until=48h"
+
+  verify-production:
+    name: Verify Production Deployment
+    runs-on: ubuntu-latest
+    needs: deploy-production
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Run production tests
+      run: |
+        # Health checks
+        curl -f https://${{ env.PRODUCTION_HOST }}/api/orchestrator/health
+        curl -f https://${{ env.PRODUCTION_HOST }}/api/video_processor/health
+        
+        # Basic functionality test
+        python tests/production/verify_deployment.py
+      continue-on-error: true
+    
+    - name: Check service metrics
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ env.PRODUCTION_HOST }}
+        username: ${{ secrets.PRODUCTION_USER }}
+        key: ${{ secrets.PRODUCTION_SSH_KEY }}
+        script: |
+          # Check CPU and memory usage
+          docker stats --no-stream
+          
+          # Check service logs for errors
+          docker-compose -f docker-compose.yml -f docker-compose.production.yml logs --tail=50 | grep -i error || echo "No errors found"
+
+  rollback-production:
+    name: Rollback Production if Failed
+    runs-on: ubuntu-latest
+    needs: verify-production
+    if: failure()
+    
+    steps:
+    - name: Execute rollback
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ env.PRODUCTION_HOST }}
+        username: ${{ secrets.PRODUCTION_USER }}
+        key: ${{ secrets.PRODUCTION_SSH_KEY }}
+        script: |
+          cd /opt/aurielai/production
+          
+          # Get previous version
+          PREVIOUS_VERSION=$(docker images aurielai/orchestrator --format "{{.Tag}}" | grep -v latest | head -2 | tail -1)
+          
+          # Rollback to previous version
+          export VERSION=$PREVIOUS_VERSION
+          docker-compose -f docker-compose.yml -f docker-compose.production.yml up -d
+          
+          echo "Rolled back to version: $PREVIOUS_VERSION"
+    
+    - name: Alert team
+      uses: 8398a7/action-slack@v3
+      with:
+        status: 'failure'
+        text: |
+          🚨 PRODUCTION DEPLOYMENT FAILED AND ROLLED BACK
+          Version attempted: ${{ github.event.inputs.deploy_version }}
+          Action required: Investigate failure before next deployment
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        mention: 'channel'
+
+  update-documentation:
+    name: Update Deployment Documentation
+    runs-on: ubuntu-latest
+    needs: verify-production
+    if: success()
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Update deployment log
+      run: |
+        echo "## Deployment - $(date)" >> DEPLOYMENTS.md
+        echo "- Version: ${{ github.event.inputs.deploy_version }}" >> DEPLOYMENTS.md
+        echo "- Deployed by: ${{ github.actor }}" >> DEPLOYMENTS.md
+        echo "- Status: Success" >> DEPLOYMENTS.md
+        echo "" >> DEPLOYMENTS.md
+    
+    - name: Create deployment tag
+      run: |
+        git config user.name github-actions
+        git config user.email github-actions@github.com
+        git tag -a "prod-${{ github.event.inputs.deploy_version }}" -m "Production deployment ${{ github.event.inputs.deploy_version }}"
+        git push origin "prod-${{ github.event.inputs.deploy_version }}"
+
+  notify-deployment:
+    name: Notify Deployment Status
+    runs-on: ubuntu-latest
+    needs: [deploy-production, verify-production]
+    if: always()
+    
+    steps:
+    - name: Slack Success Notification
+      if: success()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: 'success'
+        text: |
+          ✅ Production Deployment Successful
+          Version: ${{ github.event.inputs.deploy_version }}
+          Environment: Production
+          URL: https://${{ env.PRODUCTION_HOST }}
+          Deployed by: ${{ github.actor }}
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+    
+    - name: Slack Failure Notification
+      if: failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: 'failure'
+        text: |
+          ❌ Production Deployment Failed
+          Version: ${{ github.event.inputs.deploy_version }}
+          Check GitHub Actions for details
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        mention: 'channel'

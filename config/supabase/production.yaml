@@ -1,0 +1,235 @@
+# Supabase Production Configuration
+# AurielAI - Elite AI-powered video editing service
+
+environment: production
+
+supabase:
+  project_id: aurielai-production
+  api_url: https://aurielai.supabase.co
+  anon_key: ${PROD_SUPABASE_ANON_KEY}
+  service_key: ${PROD_SUPABASE_SERVICE_KEY}
+  
+  features:
+    realtime: enabled
+    storage: enabled
+    edge_functions: enabled
+    auth: enabled
+
+database:
+  host: db.aurielai.supabase.co
+  port: 5432
+  name: postgres
+  user: postgres
+  password: ${PROD_DB_PASSWORD}
+  
+  pool:
+    min_connections: 10
+    max_connections: 50
+    idle_timeout: 600
+    
+  options:
+    ssl_mode: require
+    statement_timeout: 120s
+    lock_timeout: 30s
+    
+  replicas:
+    - host: db-replica-1.aurielai.supabase.co
+      port: 5432
+      role: read
+    - host: db-replica-2.aurielai.supabase.co
+      port: 5432
+      role: read
+
+storage:
+  buckets:
+    - name: videos
+      public: false
+      file_size_limit: 10GB
+      allowed_mime_types:
+        - video/mp4
+        - video/quicktime
+        - video/x-msvideo
+        - video/webm
+        - video/x-matroska
+        
+    - name: thumbnails
+      public: true
+      file_size_limit: 50MB
+      allowed_mime_types:
+        - image/jpeg
+        - image/png
+        - image/webp
+        - image/gif
+        - image/avif
+        
+    - name: models
+      public: false
+      file_size_limit: 20GB
+      allowed_mime_types:
+        - application/octet-stream
+        - application/x-pytorch
+        - application/x-tensorflow
+        - application/x-onnx
+        - application/x-safetensors
+        
+    - name: exports
+      public: false
+      file_size_limit: 50GB
+      allowed_mime_types:
+        - video/*
+        - application/zip
+        - application/x-tar
+        - application/x-7z-compressed
+
+auth:
+  enable_signup: false
+  enable_anonymous_sign_ins: false
+  
+  jwt:
+    secret: ${PROD_JWT_SECRET}
+    expiry: 3600
+    refresh_token_expiry: 2592000
+    
+  email:
+    enable_signup: false
+    enable_confirmations: true
+    double_confirm_changes: true
+    
+  providers:
+    - email
+    
+  mfa:
+    enabled: true
+    required_for_team: true
+
+realtime:
+  enabled: true
+  max_connections: 1000
+  
+  channels:
+    - processing_updates
+    - analysis_complete
+    - performance_milestone
+    - system_alerts
+    - client_notifications
+    
+  presence:
+    enabled: true
+    
+  broadcast:
+    enabled: true
+    self_send: false
+
+edge_functions:
+  enabled: true
+  deploy_hook: ${PROD_FUNCTIONS_DEPLOY_KEY}
+  
+  functions:
+    - name: video-metadata
+      path: ./supabase/functions/video-metadata
+      verify_jwt: true
+      timeout: 60
+      memory: 256
+      
+    - name: performance-tracker
+      path: ./supabase/functions/performance-tracker
+      verify_jwt: true
+      timeout: 60
+      memory: 256
+
+monitoring:
+  metrics:
+    enabled: true
+    port: 9091
+    endpoint: https://metrics.aurielai.com
+    
+  logging:
+    level: warning
+    format: json
+    destination: datadog
+    
+  tracing:
+    enabled: true
+    sample_rate: 1.0
+    endpoint: https://tracing.aurielai.com
+    
+  alerting:
+    enabled: true
+    providers:
+      - pagerduty
+      - slack
+      - email
+
+performance:
+  cdn:
+    enabled: true
+    provider: cloudfront
+    distribution_id: ${CDN_DISTRIBUTION_ID}
+    
+  caching:
+    enabled: true
+    ttl: 7200
+    strategies:
+      - edge_caching
+      - browser_caching
+      - api_caching
+    
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 1000
+    burst_limit: 2000
+
+security:
+  ip_whitelist:
+    enabled: true
+    ips: ${PROD_WHITELIST_IPS}
+    
+  api_keys:
+    rotation_days: 30
+    
+  audit_logging:
+    enabled: true
+    retention_days: 2555  # 7 years for compliance
+    
+  encryption:
+    at_rest: aes256
+    in_transit: tls_1_3
+    
+  compliance:
+    - gdpr
+    - ccpa
+    - soc2
+    - iso27001
+
+backup:
+  enabled: true
+  schedule: "0 */6 * * *"  # Every 6 hours
+  retention_days: 90
+  destination: s3://aurielai-production-backups
+  
+  disaster_recovery:
+    enabled: true
+    cross_region_replication: true
+    destination_region: us-east-1
+
+high_availability:
+  enabled: true
+  
+  failover:
+    automatic: true
+    health_check_interval: 30
+    
+  load_balancing:
+    enabled: true
+    algorithm: least_connections
+    
+  auto_scaling:
+    enabled: true
+    min_instances: 2
+    max_instances: 10
+    target_cpu: 70
+
+sla:
+  uptime_target: 99.95
+  response_time_p95: 500ms
+  error_rate_threshold: 0.1%

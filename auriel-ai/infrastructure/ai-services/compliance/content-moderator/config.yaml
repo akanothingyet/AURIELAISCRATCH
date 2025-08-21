@@ -1,0 +1,38 @@
+service:
+  name: "content-moderator"
+  version: "1.0.0"
+  port: 8044
+  
+model:
+  name: "content_moderation_model"
+  violence_threshold: 0.7
+  hate_threshold: 0.8
+  inappropriate_threshold: 0.75
+
+moderation:
+  levels:
+    - "lenient"
+    - "standard"
+    - "strict"
+  categories:
+    - "violence"
+    - "hate"
+    - "inappropriate"
+    - "harassment"
+    - "drugs"
+    - "adult"
+  platform_profiles:
+    - "general"
+    - "youtube"
+    - "tiktok"
+    - "instagram"
+
+resources:
+  cpu_limit: "4"
+  memory_limit: "6Gi"
+  gpu_memory: "3Gi"
+
+monitoring:
+  metrics_port: 9044
+  log_level: "INFO"
+  prometheus_enabled: true

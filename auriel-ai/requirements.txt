@@ -1,0 +1,337 @@
+# AurielAI Python Dependencies
+# Elite Video Content Transformation Platform
+# Core ML and backend dependencies for 50+ AI services
+
+# ============================================================================
+# CORE ML FRAMEWORKS
+# ============================================================================
+
+# PyTorch ecosystem
+torch==2.1.0+cu118
+torchvision==0.16.0+cu118
+torchaudio==0.16.0+cu118
+torchtext==0.16.0
+pytorch-lightning==2.1.2
+
+# TensorFlow (for some specialized models)
+tensorflow==2.14.0
+tensorflow-gpu==2.14.0
+
+# ONNX Runtime for optimized inference
+onnxruntime-gpu==1.16.3
+onnx==1.15.0
+
+# ============================================================================
+# COMPUTER VISION
+# ============================================================================
+
+# OpenCV for video processing
+opencv-python==4.8.1.78
+opencv-contrib-python==4.8.1.78
+
+# Image processing
+Pillow==10.0.1
+scikit-image==0.21.0
+imageio==2.31.6
+imageio-ffmpeg==0.4.9
+
+# Specialized vision libraries
+face-recognition==1.3.0
+mediapipe==0.10.7
+ultralytics==8.0.206  # YOLOv8
+detectron2==0.6
+
+# Video analysis
+moviepy==1.0.3
+ffmpeg-python==0.2.0
+scenedetect==0.6.2
+
+# ============================================================================
+# NATURAL LANGUAGE PROCESSING
+# ============================================================================
+
+# Transformers and language models
+transformers==4.35.2
+tokenizers==0.14.1
+datasets==2.14.6
+accelerate==0.24.1
+
+# Language processing
+spacy==3.7.2
+nltk==3.8.1
+textblob==0.17.1
+
+# Sentence embeddings
+sentence-transformers==2.2.2
+
+# ============================================================================
+# AUDIO PROCESSING
+# ============================================================================
+
+# Audio analysis and processing
+librosa==0.10.1
+soundfile==0.12.1
+pydub==0.25.1
+pyaudio==0.2.13
+
+# Speech processing
+whisper-openai==1.1.10
+speechrecognition==3.10.0
+pyannote-audio==3.1.1
+
+# ============================================================================
+# WEB FRAMEWORK AND APIs
+# ============================================================================
+
+# FastAPI and web dependencies
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# HTTP and networking
+httpx==0.25.2
+requests==2.31.0
+aiohttp==3.9.1
+websockets==12.0
+
+# ============================================================================
+# DATABASE AND STORAGE
+# ============================================================================
+
+# PostgreSQL
+psycopg2-binary==2.9.9
+asyncpg==0.29.0
+sqlalchemy==2.0.23
+alembic==1.12.1
+
+# Redis
+redis==5.0.1
+aioredis==2.0.1
+
+# Object storage
+boto3==1.34.0
+minio==7.2.0
+
+# ============================================================================
+# MESSAGE QUEUES AND TASK PROCESSING
+# ============================================================================
+
+# Celery for task queues
+celery==5.3.4
+kombu==5.3.4
+
+# Background tasks
+rq==1.15.1
+dramatiq==1.14.2
+
+# ============================================================================
+# MACHINE LEARNING OPERATIONS
+# ============================================================================
+
+# MLflow for experiment tracking
+mlflow==2.8.1
+mlflow-skinny==2.8.1
+
+# Model monitoring
+evidently==0.4.12
+whylogs==1.3.13
+
+# Hyperparameter optimization
+optuna==3.4.0
+ray[tune]==2.8.0
+hyperopt==0.2.7
+
+# Model serving
+bentoml==1.1.6
+triton-model-analyzer==1.37.0
+
+# ============================================================================
+# REINFORCEMENT LEARNING
+# ============================================================================
+
+# RL frameworks
+stable-baselines3==2.2.1
+gymnasium==0.29.1
+ale-py==0.8.1
+
+# Advanced RL
+ray[rllib]==2.8.0
+tianshou==0.5.1
+
+# ============================================================================
+# DATA SCIENCE AND ANALYTICS
+# ============================================================================
+
+# Core data science
+numpy==1.24.3
+pandas==2.1.3
+scipy==1.11.4
+scikit-learn==1.3.2
+
+# Statistics
+statsmodels==0.14.0
+seaborn==0.13.0
+matplotlib==3.8.2
+
+# Time series
+prophet==1.1.4
+tslearn==0.6.2
+
+# ============================================================================
+# MONITORING AND LOGGING
+# ============================================================================
+
+# Structured logging
+structlog==23.2.0
+loguru==0.7.2
+
+# Metrics and monitoring
+prometheus-client==0.19.0
+psutil==5.9.6
+
+# Error tracking
+sentry-sdk==1.38.0
+
+# Performance profiling
+py-spy==0.3.14
+memory-profiler==0.61.0
+
+# ============================================================================
+# CONFIGURATION AND UTILITIES
+# ============================================================================
+
+# Configuration management
+python-dotenv==1.0.0
+pyyaml==6.0.1
+configparser==6.0.0
+
+# CLI tools
+typer==0.9.0
+click==8.1.7
+rich==13.7.0
+
+# Date and time
+python-dateutil==2.8.2
+pytz==2023.3
+
+# Validation
+marshmallow==3.20.1
+cerberus==1.3.5
+
+# ============================================================================
+# DEVELOPMENT AND TESTING
+# ============================================================================
+
+# Testing frameworks
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+pytest-mock==3.12.0
+
+# Code quality
+black==23.11.0
+isort==5.12.0
+flake8==6.1.0
+mypy==1.7.1
+
+# Documentation
+sphinx==7.2.6
+sphinx-rtd-theme==1.3.0
+
+# ============================================================================
+# SECURITY
+# ============================================================================
+
+# Cryptography
+cryptography==41.0.7
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+
+# Authentication
+python-multipart==0.0.6
+PyJWT==2.8.0
+
+# ============================================================================
+# VIDEO CODEC AND PROCESSING
+# ============================================================================
+
+# Video encoding/decoding
+av==10.0.0
+h264-nvenc==1.0.0
+
+# Subtitle processing
+pysrt==1.1.2
+webvtt-py==0.4.6
+
+# ============================================================================
+# SPECIALIZED AI MODELS
+# ============================================================================
+
+# Face processing
+insightface==0.7.3
+retinaface==0.0.13
+
+# Text detection
+easyocr==1.7.0
+paddleocr==2.7.0.3
+
+# Image generation
+diffusers==0.24.0
+controlnet-aux==0.4.0
+
+# ============================================================================
+# PERFORMANCE OPTIMIZATION
+# ============================================================================
+
+# Acceleration libraries
+numba==0.58.1
+cupy-cuda11x==12.3.0
+
+# Parallel processing
+joblib==1.3.2
+multiprocessing-logging==0.3.4
+
+# Memory optimization
+pympler==0.9
+
+# ============================================================================
+# DEPLOYMENT AND INFRASTRUCTURE
+# ============================================================================
+
+# Container runtime
+docker==6.1.3
+kubernetes==28.1.0
+
+# Health checks
+healthcheck==1.3.3
+
+# ============================================================================
+# CLIENT SDK DEPENDENCIES
+# ============================================================================
+
+# Platform APIs
+google-api-python-client==2.108.0
+tweepy==4.14.0
+instagrapi==1.19.3
+
+# Content analysis
+youtube-transcript-api==0.6.1
+tiktok-api==5.2.4
+
+# ============================================================================
+# DEVELOPMENT DEPENDENCIES (comment out for production)
+# ============================================================================
+
+# Jupyter and notebooks
+# jupyter==1.0.0
+# jupyterlab==4.0.8
+# ipykernel==6.26.0
+
+# Interactive development
+# ipython==8.17.2
+# ipdb==0.13.13
+
+# Performance debugging
+# line-profiler==4.1.1
+# snakeviz==2.2.0

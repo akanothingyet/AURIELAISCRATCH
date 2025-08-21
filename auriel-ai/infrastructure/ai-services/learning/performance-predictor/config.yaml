@@ -1,0 +1,41 @@
+service:
+  name: "performance-predictor"
+  version: "1.0.0"
+  port: 8050
+  
+model:
+  name: "performance_prediction_model"
+  ensemble_models: ["xgboost", "lstm", "transformer"]
+  feature_extraction: true
+  temporal_analysis: true
+
+prediction:
+  platforms:
+    - "youtube"
+    - "tiktok"
+    - "instagram"
+    - "twitter"
+  metrics:
+    - "views"
+    - "engagement_rate"
+    - "shares"
+    - "comments"
+    - "likes"
+  horizons: [1, 7, 30, 90]  # days
+
+features:
+  content_features: true
+  historical_performance: true
+  trending_topics: true
+  seasonal_patterns: true
+  audience_demographics: true
+
+resources:
+  cpu_limit: "6"
+  memory_limit: "10Gi"
+  gpu_memory: "4Gi"
+
+monitoring:
+  metrics_port: 9050
+  log_level: "INFO"
+  prometheus_enabled: true

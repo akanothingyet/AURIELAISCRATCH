@@ -1,0 +1,22 @@
+service:
+  name: "audio-quality"
+  version: "1.0.0"
+  port: 8014
+
+assessment:
+  snr_threshold: 20  # dB
+  dynamic_range_min: 20  # dB
+  quality_metrics: ["snr", "thd", "pesq", "stoi"]
+  
+processing:
+  sample_rate: 44100
+  bit_depth: 16
+  
+resources:
+  cpu_limit: "2"
+  memory_limit: "3Gi"
+  gpu_memory: "1Gi"
+
+monitoring:
+  metrics_port: 9014
+  log_level: "INFO"

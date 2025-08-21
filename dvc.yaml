@@ -1,0 +1,159 @@
+# DVC Pipeline for AurielAI Video Processing
+# Elite AI-powered video editing service
+
+stages:
+  prepare_videos:
+    cmd: python scripts/prepare_videos.py --input data/raw_videos --output data/prepared_videos
+    deps:
+      - scripts/prepare_videos.py
+      - data/raw_videos
+    outs:
+      - data/prepared_videos:
+          cache: true
+          persist: true
+    params:
+      - prepare.target_resolution
+      - prepare.video_codec
+      - prepare.audio_codec
+    metrics:
+      - metrics/prepare_metrics.json:
+          cache: false
+
+  extract_features:
+    cmd: python scripts/extract_features.py --input data/prepared_videos --output data/features
+    deps:
+      - scripts/extract_features.py
+      - data/prepared_videos
+    outs:
+      - data/features:
+          cache: true
+          persist: true
+    params:
+      - features.frame_sampling_rate
+      - features.audio_window_size
+      - features.batch_size
+    metrics:
+      - metrics/feature_metrics.json:
+          cache: false
+
+  train_scene_detector:
+    cmd: python services/ai_scene_detector/train.py --data data/features --output models/scene_detector
+    deps:
+      - services/ai_scene_detector/train.py
+      - data/features
+    outs:
+      - models/scene_detector:
+          cache: true
+          persist: true
+    params:
+      - train.scene_detector.epochs
+      - train.scene_detector.learning_rate
+      - train.scene_detector.batch_size
+    metrics:
+      - metrics/scene_detector_metrics.json:
+          cache: false
+    plots:
+      - metrics/scene_detector_history.csv:
+          x: epoch
+          y: accuracy
+
+  train_object_detector:
+    cmd: python services/ai_object_detector/train.py --data data/features --output models/object_detector
+    deps:
+      - services/ai_object_detector/train.py
+      - data/features
+    outs:
+      - models/object_detector:
+          cache: true
+          persist: true
+    params:
+      - train.object_detector.epochs
+      - train.object_detector.learning_rate
+      - train.object_detector.batch_size
+    metrics:
+      - metrics/object_detector_metrics.json:
+          cache: false
+
+  train_sentiment_analyzer:
+    cmd: python services/ai_sentiment_analyzer/train.py --data data/features --output models/sentiment_analyzer
+    deps:
+      - services/ai_sentiment_analyzer/train.py
+      - data/features
+    outs:
+      - models/sentiment_analyzer:
+          cache: true
+          persist: true
+    params:
+      - train.sentiment_analyzer.epochs
+      - train.sentiment_analyzer.learning_rate
+      - train.sentiment_analyzer.batch_size
+    metrics:
+      - metrics/sentiment_analyzer_metrics.json:
+          cache: false
+
+  evaluate_models:
+    cmd: python scripts/evaluate_models.py --models models/ --test-data data/test_videos --output metrics/evaluation
+    deps:
+      - scripts/evaluate_models.py
+      - models/scene_detector
+      - models/object_detector
+      - models/sentiment_analyzer
+      - data/test_videos
+    metrics:
+      - metrics/evaluation/report.json:
+          cache: false
+    plots:
+      - metrics/evaluation/confusion_matrix.csv:
+          template: confusion
+          x: predicted
+          y: actual
+      - metrics/evaluation/roc_curves.json:
+          template: linear
+          x: fpr
+          y: tpr
+
+  package_models:
+    cmd: python scripts/package_models.py --input models/ --output artifacts/
+    deps:
+      - scripts/package_models.py
+      - models/scene_detector
+      - models/object_detector
+      - models/sentiment_analyzer
+    outs:
+      - artifacts/model_package.tar.gz:
+          cache: true
+          persist: true
+      - artifacts/model_metadata.json:
+          cache: false
+
+  deploy_to_staging:
+    cmd: python scripts/deploy_models.py --package artifacts/model_package.tar.gz --environment staging
+    deps:
+      - scripts/deploy_models.py
+      - artifacts/model_package.tar.gz
+      - artifacts/model_metadata.json
+    params:
+      - deploy.staging.endpoint
+      - deploy.staging.api_key
+    outs:
+      - deployment/staging_manifest.json:
+          cache: false
+
+# Parameters file reference
+params:
+  - params.yaml
+
+# Metrics aggregation
+metrics:
+  - metrics/summary.json
+
+# Plots configuration  
+plots:
+  - metrics/training_history.csv:
+      template: linear
+      x: step
+      y: loss
+  - metrics/accuracy_comparison.json:
+      template: bar_horizontal
+      x: model
+      y: accuracy

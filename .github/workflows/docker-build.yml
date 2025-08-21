@@ -1,0 +1,257 @@
+name: Build Docker Images
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'services/**/Dockerfile'
+      - 'services/**/requirements.txt'
+      - 'docker-compose*.yml'
+  schedule:
+    - cron: '0 1 * * 0'  # Weekly on Sunday at 1 AM
+  workflow_dispatch:
+
+env:
+  DOCKER_REGISTRY: ${{ secrets.DOCKER_REGISTRY }}
+  DOCKER_BUILDKIT: 1
+  COMPOSE_DOCKER_CLI_BUILD: 1
+
+jobs:
+  build-base-images:
+    name: Build Base Images
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+      with:
+        driver-opts: |
+          network=host
+          image=moby/buildkit:latest
+    
+    - name: Log in to Docker Registry
+      uses: docker/login-action@v2
+      with:
+        registry: ${{ env.DOCKER_REGISTRY }}
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+    
+    - name: Build Python base image
+      uses: docker/build-push-action@v4
+      with:
+        context: ./docker/base
+        file: ./docker/base/Dockerfile.python
+        push: true
+        tags: |
+          ${{ env.DOCKER_REGISTRY }}/aurielai/python-base:3.11
+          ${{ env.DOCKER_REGISTRY }}/aurielai/python-base:latest
+        cache-from: type=registry,ref=${{ env.DOCKER_REGISTRY }}/aurielai/python-base:buildcache
+        cache-to: type=registry,ref=${{ env.DOCKER_REGISTRY }}/aurielai/python-base:buildcache,mode=max
+    
+    - name: Build PyTorch base image
+      uses: docker/build-push-action@v4
+      with:
+        context: ./docker/base
+        file: ./docker/base/Dockerfile.pytorch
+        push: true
+        tags: |
+          ${{ env.DOCKER_REGISTRY }}/aurielai/pytorch-base:2.0.1
+          ${{ env.DOCKER_REGISTRY }}/aurielai/pytorch-base:latest
+        cache-from: type=registry,ref=${{ env.DOCKER_REGISTRY }}/aurielai/pytorch-base:buildcache
+        cache-to: type=registry,ref=${{ env.DOCKER_REGISTRY }}/aurielai/pytorch-base:buildcache,mode=max
+
+  build-service-images:
+    name: Build Service - ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    needs: build-base-images
+    strategy:
+      matrix:
+        service:
+          - orchestrator
+          - video_processor
+          - api_gateway
+          - job_scheduler
+          - metric_collector
+      fail-fast: false
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+    
+    - name: Log in to Docker Registry
+      uses: docker/login-action@v2
+      with:
+        registry: ${{ env.DOCKER_REGISTRY }}
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+    
+    - name: Generate metadata
+      id: meta
+      uses: docker/metadata-action@v4
+      with:
+        images: ${{ env.DOCKER_REGISTRY }}/aurielai/${{ matrix.service }}
+        tags: |
+          type=ref,event=branch
+          type=sha,prefix={{branch}}-
+          type=raw,value=latest,enable={{is_default_branch}}
+    
+    - name: Build and push ${{ matrix.service }}
+      uses: docker/build-push-action@v4
+      with:
+        context: ./services/${{ matrix.service }}
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=registry,ref=${{ env.DOCKER_REGISTRY }}/aurielai/${{ matrix.service }}:buildcache
+        cache-to: type=registry,ref=${{ env.DOCKER_REGISTRY }}/aurielai/${{ matrix.service }}:buildcache,mode=max
+        build-args: |
+          BASE_IMAGE=${{ env.DOCKER_REGISTRY }}/aurielai/python-base:latest
+          BUILD_DATE=${{ github.event.head_commit.timestamp }}
+          VCS_REF=${{ github.sha }}
+
+  build-ai-services:
+    name: Build AI Service - ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    needs: build-base-images
+    strategy:
+      matrix:
+        service:
+          - scene_detector
+          - object_detector
+          - face_analyzer
+          - speech_transcriber
+          - sentiment_analyzer
+          - music_detector
+          - motion_tracker
+          - thumbnail_generator
+          - caption_generator
+      fail-fast: false
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+    
+    - name: Log in to Docker Registry
+      uses: docker/login-action@v2
+      with:
+        registry: ${{ env.DOCKER_REGISTRY }}
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+    
+    - name: Build and push ai_${{ matrix.service }}
+      uses: docker/build-push-action@v4
+      with:
+        context: ./services/ai_${{ matrix.service }}
+        push: true
+        tags: |
+          ${{ env.DOCKER_REGISTRY }}/aurielai/ai_${{ matrix.service }}:latest
+          ${{ env.DOCKER_REGISTRY }}/aurielai/ai_${{ matrix.service }}:${{ github.sha }}
+        cache-from: type=registry,ref=${{ env.DOCKER_REGISTRY }}/aurielai/ai_${{ matrix.service }}:buildcache
+        cache-to: type=registry,ref=${{ env.DOCKER_REGISTRY }}/aurielai/ai_${{ matrix.service }}:buildcache,mode=max
+        build-args: |
+          BASE_IMAGE=${{ env.DOCKER_REGISTRY }}/aurielai/pytorch-base:latest
+
+  scan-images:
+    name: Security Scan Images
+    runs-on: ubuntu-latest
+    needs: [build-service-images, build-ai-services]
+    
+    steps:
+    - name: Run Trivy scanner on orchestrator
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: ${{ env.DOCKER_REGISTRY }}/aurielai/orchestrator:latest
+        format: 'sarif'
+        output: 'trivy-orchestrator.sarif'
+      continue-on-error: true
+    
+    - name: Upload scan results
+      uses: github/codeql-action/upload-sarif@v2
+      with:
+        sarif_file: 'trivy-orchestrator.sarif'
+      continue-on-error: true
+
+  optimize-images:
+    name: Optimize Image Sizes
+    runs-on: ubuntu-latest
+    needs: [build-service-images, build-ai-services]
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Check image sizes
+      run: |
+        echo "# Docker Image Size Report" > size_report.md
+        echo "Date: $(date)" >> size_report.md
+        echo "" >> size_report.md
+        
+        images=(
+          "orchestrator"
+          "video_processor"
+          "ai_scene_detector"
+          "ai_object_detector"
+        )
+        
+        for image in "${images[@]}"; do
+          size=$(docker images ${{ env.DOCKER_REGISTRY }}/aurielai/${image}:latest --format "{{.Size}}")
+          echo "- ${image}: ${size}" >> size_report.md
+        done
+    
+    - name: Upload size report
+      uses: actions/upload-artifact@v3
+      with:
+        name: docker-image-sizes
+        path: size_report.md
+
+  update-compose:
+    name: Update Docker Compose Files
+    runs-on: ubuntu-latest
+    needs: [build-service-images, build-ai-services]
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Update image tags in compose files
+      run: |
+        # Update docker-compose files with new image tags
+        sed -i "s|image: aurielai/|image: ${{ env.DOCKER_REGISTRY }}/aurielai/|g" docker-compose*.yml
+        
+        # Add commit SHA as tag
+        sed -i "s|:latest|:${{ github.sha }}|g" docker-compose.production.yml
+    
+    - name: Validate compose files
+      run: |
+        docker-compose -f docker-compose.yml config -q
+        docker-compose -f docker-compose.dev.yml config -q
+        docker-compose -f docker-compose.production.yml config -q
+
+  cleanup:
+    name: Cleanup Old Images
+    runs-on: ubuntu-latest
+    needs: [scan-images, optimize-images]
+    if: always()
+    
+    steps:
+    - name: Delete old image tags
+      run: |
+        # TODO: Implement cleanup of old image tags from registry
+        echo "Cleanup would delete images older than 30 days"
+    
+    - name: Notify build completion
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        text: |
+          Docker Build Pipeline Complete
+          Branch: ${{ github.ref }}
+          Images built: 15
+          Registry: ${{ env.DOCKER_REGISTRY }}
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+      if: github.ref == 'refs/heads/main'
+      continue-on-error: true

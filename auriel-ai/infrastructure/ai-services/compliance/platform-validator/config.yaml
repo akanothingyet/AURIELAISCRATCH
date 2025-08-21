@@ -1,0 +1,41 @@
+service:
+  name: "platform-validator"
+  version: "1.0.0"
+  port: 8045
+  
+validation:
+  platforms:
+    youtube:
+      max_duration: 900  # 15 minutes
+      max_size_mb: 128000  # 128GB
+      supported_formats: ["mp4", "mov", "avi"]
+      min_resolution: "720p"
+    tiktok:
+      max_duration: 180  # 3 minutes
+      max_size_mb: 4096  # 4GB
+      aspect_ratios: ["9:16", "1:1"]
+      min_resolution: "720p"
+    instagram:
+      max_duration: 60  # 1 minute
+      max_size_mb: 4096  # 4GB
+      aspect_ratios: ["1:1", "4:5", "9:16"]
+      min_resolution: "720p"
+
+technical:
+  audio_requirements:
+    sample_rate: [44100, 48000]
+    bit_depth: [16, 24]
+    channels: [1, 2]
+  video_requirements:
+    codecs: ["h264", "h265"]
+    bitrate_max: 50000  # kbps
+
+resources:
+  cpu_limit: "2"
+  memory_limit: "4Gi"
+  gpu_memory: "1Gi"
+
+monitoring:
+  metrics_port: 9045
+  log_level: "INFO"
+  prometheus_enabled: true

@@ -1,0 +1,16 @@
+# Hook Creator Service Dependencies
+fastapi==0.104.1
+uvicorn==0.24.0
+pydantic==2.5.0
+transformers==4.35.2
+torch==2.1.1
+openai==1.3.7
+anthropic==0.7.8
+sentence-transformers==2.2.2
+spacy==3.7.2
+nltk==3.8.1
+textstat==0.7.3
+requests==2.31.0
+aiofiles==23.2.0
+tiktoken==0.5.2
+markovify==0.9.4

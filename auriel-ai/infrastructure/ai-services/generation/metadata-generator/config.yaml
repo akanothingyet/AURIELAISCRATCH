@@ -1,0 +1,43 @@
+service:
+  name: "metadata-generator"
+  version: "1.0.0"
+  port: 8022
+  
+model:
+  keyword_model: "keybert"
+  classification_model: "distilbert-base-uncased"
+  embedding_model: "all-MiniLM-L6-v2"
+  language_detection: "langdetect"
+
+generation:
+  max_tags: 30
+  max_keywords: 50
+  title_variations: 10
+  category_confidence: 0.7
+  keyword_diversity: 0.6
+
+seo:
+  trending_weight: 0.3
+  search_volume_weight: 0.4
+  competition_weight: 0.3
+  freshness_bonus: 0.1
+
+platforms:
+  youtube:
+    max_tags: 12
+    max_title_length: 100
+  tiktok:
+    max_tags: 100
+    max_title_length: 150
+  instagram:
+    max_tags: 30
+    max_title_length: 125
+
+resources:
+  cpu_limit: "1"
+  memory_limit: "2Gi"
+
+monitoring:
+  metrics_port: 9022
+  log_level: "INFO"
+  prometheus_enabled: true

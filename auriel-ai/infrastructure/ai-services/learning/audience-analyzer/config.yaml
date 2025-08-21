@@ -1,0 +1,39 @@
+service:
+  name: "audience-analyzer"
+  version: "1.0.0"
+  port: 8052
+  
+model:
+  name: "audience_analysis_model"
+  clustering_algorithm: "kmeans"
+  demographic_model: "demographic_classifier"
+  behavior_model: "lstm_behavior"
+
+analysis:
+  segments:
+    - "age_groups"
+    - "interests"
+    - "viewing_habits"
+    - "engagement_patterns"
+  metrics:
+    - "watch_time"
+    - "engagement_rate"
+    - "retention_rate"
+    - "sharing_behavior"
+  temporal_analysis: true
+
+demographics:
+  age_ranges: ["13-17", "18-24", "25-34", "35-44", "45-54", "55+"]
+  interests: ["entertainment", "education", "lifestyle", "tech", "gaming"]
+  geographic_analysis: true
+  device_preferences: true
+
+resources:
+  cpu_limit: "4"
+  memory_limit: "7Gi"
+  gpu_memory: "3Gi"
+
+monitoring:
+  metrics_port: 9052
+  log_level: "INFO"
+  prometheus_enabled: true

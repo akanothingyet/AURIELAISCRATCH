@@ -1,0 +1,358 @@
+# Instagram Platform Configuration  
+# Optimized settings for Instagram Reels, IGTV, and Stories
+
+platform:
+  name: "instagram"
+  display_name: "Instagram"
+  api_version: "v18.0"
+  base_url: "https://graph.facebook.com/v18.0"
+
+# Content Specifications
+content_specs:
+  reels:
+    formats: ["mp4", "mov"]
+    max_size_mb: 100
+    max_duration_seconds: 90
+    min_duration_seconds: 3
+    optimal_duration_seconds: [15, 30]
+    
+    resolution:
+      minimum: "720x1280"  # 9:16 vertical
+      recommended: "1080x1920"
+      aspect_ratio: "9:16"
+      orientation: "vertical"
+    
+    framerate:
+      recommended: 30
+      maximum: 60
+    
+    codec:
+      video: ["h264"]
+      audio: ["aac"]
+
+  igtv:
+    formats: ["mp4", "mov"]
+    max_size_mb: 650
+    max_duration_seconds: 3600  # 60 minutes
+    min_duration_seconds: 60    # 1 minute
+    
+    resolution:
+      vertical: "1080x1920"  # 9:16
+      horizontal: "1920x1080"  # 16:9
+      square: "1080x1080"      # 1:1
+    
+    cover_image:
+      resolution: "420x654"
+      formats: ["jpg", "png"]
+
+  stories:
+    formats: ["mp4", "mov", "jpg", "png"]
+    max_size_mb: 100
+    max_duration_seconds: 60
+    min_duration_seconds: 1
+    
+    resolution: "1080x1920"
+    aspect_ratio: "9:16"
+    safe_zones:
+      top_pixels: 250
+      bottom_pixels: 250
+
+  feed_posts:
+    image_formats: ["jpg", "png"]
+    video_formats: ["mp4", "mov"]
+    max_size_mb: 100
+    
+    resolutions:
+      square: "1080x1080"      # 1:1 - most engagement
+      landscape: "1080x608"     # 16:9
+      portrait: "1080x1350"     # 4:5 - recommended
+
+# Metadata and Optimization
+metadata:
+  caption:
+    max_length: 2200
+    recommended_length: 125  # First 125 chars visible
+    hashtag_limit: 30
+    hashtag_optimal: [5, 10]
+    
+    structure:
+      - "hook_first_line"
+      - "story_or_context"  
+      - "call_to_action"
+      - "hashtags_at_end"
+
+  hashtags:
+    strategy:
+      popular_hashtags: [1, 3]     # 1M+ posts
+      medium_hashtags: [3, 7]      # 100K-1M posts
+      niche_hashtags: [5, 10]      # 10K-100K posts
+      branded_hashtags: [1, 3]     # Company specific
+    
+    placement:
+      in_caption: "end_preferred"
+      in_comments: "acceptable"
+      in_stories: "sticker_format"
+    
+    research_tools:
+      - "explore_page"
+      - "hashtag_insights"
+      - "competitor_analysis"
+
+# Algorithm Optimization
+algorithm:
+  reels_algorithm:
+    ranking_factors:
+      completion_rate:
+        weight: 0.3
+        target: 0.75  # 75% completion
+      
+      engagement_velocity:
+        weight: 0.25
+        critical_window_hours: 2
+        includes: ["likes", "comments", "shares", "saves"]
+      
+      shares_and_sends:
+        weight: 0.2
+        viral_indicator: true
+        dm_shares_weighted: 2
+      
+      audio_trending:
+        weight: 0.15
+        trending_audio_boost: 0.4
+        original_audio_bonus: 0.2
+      
+      watch_time:
+        weight: 0.1
+        replay_detection: true
+
+  explore_page:
+    discovery_factors:
+      - "similar_content_engagement"
+      - "user_interest_signals"
+      - "trending_topics"
+      - "location_relevance"
+      - "time_sensitivity"
+    
+    content_diversity: "algorithm_enforced"
+    fresh_content_priority: "high"
+
+# Content Strategy
+content_strategy:
+  optimal_posting:
+    times:
+      weekdays: ["11:00", "14:00", "17:00"]
+      weekends: ["10:00", "13:00", "16:00"]
+      timezone: "audience_primary"
+    
+    frequency:
+      reels: "daily"
+      feed_posts: "3-4 per week"
+      stories: "2-5 per day"
+  
+  content_types:
+    high_performance_reels:
+      - "tutorials_how_to"
+      - "before_after_transformations"
+      - "behind_the_scenes"
+      - "trending_audio_participation"
+      - "user_generated_content"
+      - "quick_tips"
+    
+    engagement_tactics:
+      - "question_stickers_stories"
+      - "poll_interactions"
+      - "carousel_posts"
+      - "ugc_reposts"
+      - "collaboration_posts"
+
+  storytelling:
+    hook_duration_seconds: 3
+    story_arc: "problem_solution_result"
+    visual_storytelling: "prioritized"
+    text_overlay_usage: "strategic"
+
+# Engagement Features
+engagement:
+  interactive_elements:
+    stories:
+      - "polls"
+      - "questions"
+      - "quizzes" 
+      - "countdowns"
+      - "sliders"
+      - "music_stickers"
+    
+    reels:
+      - "trending_audio"
+      - "effects_filters"
+      - "text_overlays"
+      - "captions"
+    
+    feed:
+      - "carousel_swipes"
+      - "tagged_products"
+      - "location_tags"
+      - "user_tags"
+
+  community_management:
+    response_time_target_hours: 2
+    engagement_rate_target: 0.03  # 3%
+    story_reply_rate: "high_priority"
+    dm_response_rate: "business_critical"
+
+# Shopping Integration
+shopping:
+  product_tags:
+    max_per_post: 20
+    max_per_story: 1
+    catalog_integration: "required"
+  
+  shopping_ads:
+    dynamic_product_ads: "enabled"
+    collection_ads: "available"
+    catalog_browsing: "seamless"
+  
+  checkout:
+    instagram_checkout: "preferred"
+    website_redirect: "acceptable"
+    conversion_tracking: "essential"
+
+# Analytics and Metrics  
+analytics:
+  key_metrics:
+    - "reach"
+    - "impressions" 
+    - "engagement_rate"
+    - "saves"
+    - "shares" 
+    - "profile_visits"
+    - "website_clicks"
+    - "follower_growth"
+  
+  reels_specific:
+    - "plays"
+    - "accounts_reached"
+    - "completion_rate"
+    - "likes_per_play"
+    - "comments_per_play"
+  
+  stories_specific:
+    - "story_completion_rate"
+    - "exits"
+    - "replies"
+    - "sticker_taps"
+  
+  performance_benchmarks:
+    engagement_rate:
+      excellent: 0.06    # 6%
+      good: 0.03        # 3%
+      average: 0.018    # 1.8%
+    
+    reach_rate:
+      excellent: 0.3    # 30% of followers
+      good: 0.15        # 15% of followers
+      average: 0.05     # 5% of followers
+
+# Creator Tools and Features
+creator_tools:
+  reels_creation:
+    - "multi_clip_recording"
+    - "audio_library"
+    - "speed_controls"
+    - "effects_filters"
+    - "text_stickers"
+    - "countdown_timer"
+  
+  editing_features:
+    - "trim_clip"
+    - "reorder_clips" 
+    - "align_audio"
+    - "voiceover"
+    - "captions_auto_generated"
+  
+  professional_tools:
+    - "insights_analytics"
+    - "branded_content_tools"
+    - "creator_studio"
+    - "scheduling_tools"
+
+# Monetization Options
+monetization:
+  instagram_reels_play:
+    requirements:
+      followers_minimum: 1000
+      content_guidelines_compliance: true
+      location_supported: true
+    
+    revenue_sharing: 0.55  # 55% to creator
+  
+  branded_content:
+    partnership_ads: "available"
+    brand_sponsor_tags: "required"
+    disclosure_compliance: "mandatory"
+  
+  instagram_shop:
+    commission_rate: 0.05  # 5%
+    checkout_experience: "native"
+    inventory_management: "integrated"
+  
+  subscriptions:
+    monthly_pricing: "creator_set"
+    exclusive_content: "stories_reels_live"
+    subscriber_benefits: "customizable"
+
+# API Configuration
+api:
+  graph_api:
+    version: "v18.0"
+    rate_limits:
+      user_access_token: "200 calls per hour"
+      app_access_token: "100 calls per hour"
+  
+  basic_display_api:
+    media_retrieval: "read_only"
+    user_profile: "basic_info"
+    rate_limit: "240 calls per hour"
+  
+  instagram_api:
+    content_publishing: "available"
+    story_publishing: "available" 
+    reels_publishing: "available"
+
+# Platform Features
+platform_features:
+  instagram_tv:
+    long_form_content: "up_to_60_minutes"
+    series_creation: "available"
+    monetization: "ads_supported"
+  
+  instagram_live:
+    duration_limit: "4_hours"
+    co_hosting: "up_to_3_guests"  
+    badges_monetization: "available"
+    shopping_integration: "live_shopping"
+  
+  guides:
+    content_curation: "posts_products_places"
+    seo_benefits: "discoverable"
+    educational_content: "recommended"
+
+# Compliance and Guidelines
+compliance:
+  community_guidelines:
+    - "authentic_content"
+    - "safe_community"
+    - "respectful_interactions"
+    - "intellectual_property"
+  
+  advertising_policies:
+    - "accurate_claims"
+    - "appropriate_content"
+    - "prohibited_products"
+    - "age_appropriate_targeting"
+  
+  data_privacy:
+    gdpr_compliance: "required"
+    ccpa_compliance: "required"
+    user_consent: "explicit"
+    data_retention: "policy_compliant"

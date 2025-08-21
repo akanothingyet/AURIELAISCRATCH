@@ -1,0 +1,43 @@
+service:
+  name: "hook-creator"
+  version: "1.0.0"
+  port: 8021
+  
+model:
+  primary_model: "gpt-4"
+  fallback_model: "gpt-3.5-turbo"
+  max_tokens: 200
+  temperature: 0.8
+  top_p: 0.9
+
+generation:
+  min_length: 10
+  max_length: 200
+  variations_count: 10
+  style_variety: true
+  emotional_weights:
+    curiosity: 0.3
+    excitement: 0.25
+    surprise: 0.2
+    urgency: 0.15
+    humor: 0.1
+
+platforms:
+  youtube:
+    max_length: 150
+    optimal_length: 80
+  tiktok:
+    max_length: 100
+    optimal_length: 60
+  instagram:
+    max_length: 125
+    optimal_length: 70
+
+resources:
+  cpu_limit: "1"
+  memory_limit: "2Gi"
+
+monitoring:
+  metrics_port: 9021
+  log_level: "INFO"
+  prometheus_enabled: true

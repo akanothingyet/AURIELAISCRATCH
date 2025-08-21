@@ -1,0 +1,1462 @@
+# AurielAI - Elite Video Content Transformation Platform
+# Docker Compose orchestration for 50+ AI services
+# Optimized for local deployment with elite quality standards
+
+version: '3.8'
+
+networks:
+  auriel-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  # Database volumes
+  postgres_data:
+  redis_data:
+  
+  # Storage volumes
+  video_storage:
+  model_cache:
+  processed_output:
+  training_data:
+  
+  # Monitoring volumes
+  prometheus_data:
+  grafana_data:
+  mlflow_data:
+
+services:
+  # =============================================================================
+  # CORE SERVICES
+  # =============================================================================
+  
+  # Main API Gateway
+  api-gateway:
+    build: ./core/api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - SECRET_KEY=${SECRET_KEY}
+    volumes:
+      - video_storage:/app/storage
+    networks:
+      - auriel-network
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+
+  # Video Processing Orchestrator
+  processor-orchestrator:
+    build: ./core/processor
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    volumes:
+      - video_storage:/app/storage
+      - model_cache:/app/models
+    networks:
+      - auriel-network
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+
+  # =============================================================================
+  # DATABASE AND STORAGE
+  # =============================================================================
+  
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - auriel-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - auriel-network
+    restart: unless-stopped
+
+  # =============================================================================
+  # ANALYSIS SERVICES (12 services)
+  # =============================================================================
+  
+  scene-detector:
+    build: ./infrastructure/ai-services/analysis/scene-detector
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - GPU_MEMORY_LIMIT=4GB
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  scene-classifier:
+    build: ./infrastructure/ai-services/analysis/scene-classifier
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  object-detector:
+    build: ./infrastructure/ai-services/analysis/object-detector
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  face-detector:
+    build: ./infrastructure/ai-services/analysis/face-detector
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  text-detector:
+    build: ./infrastructure/ai-services/analysis/text-detector
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  motion-tracker:
+    build: ./infrastructure/ai-services/analysis/motion-tracker
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  action-detector:
+    build: ./infrastructure/ai-services/analysis/action-detector
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  color-analyzer:
+    build: ./infrastructure/ai-services/analysis/color-analyzer
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    restart: unless-stopped
+
+  lighting-analyzer:
+    build: ./infrastructure/ai-services/analysis/lighting-analyzer
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  composition-analyzer:
+    build: ./infrastructure/ai-services/analysis/composition-analyzer
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  scene-quality:
+    build: ./infrastructure/ai-services/analysis/scene-quality
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  stability-analyzer:
+    build: ./infrastructure/ai-services/analysis/stability-analyzer
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+    restart: unless-stopped
+
+  # =============================================================================
+  # AUDIO SERVICES (8 services)
+  # =============================================================================
+  
+  speech-to-text:
+    build: ./infrastructure/ai-services/audio/speech-to-text
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  speaker-identification:
+    build: ./infrastructure/ai-services/audio/speaker-identification
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    restart: unless-stopped
+
+  voice-sentiment:
+    build: ./infrastructure/ai-services/audio/voice-sentiment
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  music-detector:
+    build: ./infrastructure/ai-services/audio/music-detector
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  sound-classifier:
+    build: ./infrastructure/ai-services/audio/sound-classifier
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  audio-enhancer:
+    build: ./infrastructure/ai-services/audio/audio-enhancer
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  volume-analyzer:
+    build: ./infrastructure/ai-services/audio/volume-analyzer
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    restart: unless-stopped
+
+  rhythm-detector:
+    build: ./infrastructure/ai-services/audio/rhythm-detector
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+    restart: unless-stopped
+
+  # =============================================================================
+  # GENERATION SERVICES (10 services)
+  # =============================================================================
+  
+  thumbnail-generator:
+    build: ./infrastructure/ai-services/generation/thumbnail-generator
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  title-overlay:
+    build: ./infrastructure/ai-services/generation/title-overlay
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  caption-generator:
+    build: ./infrastructure/ai-services/generation/caption-generator
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  title-creator:
+    build: ./infrastructure/ai-services/generation/title-creator
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - model_cache:/app/models
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  description-writer:
+    build: ./infrastructure/ai-services/generation/description-writer
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - model_cache:/app/models
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  hashtag-generator:
+    build: ./infrastructure/ai-services/generation/hashtag-generator
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  metadata-enricher:
+    build: ./infrastructure/ai-services/generation/metadata-enricher
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    restart: unless-stopped
+
+  seo-optimizer:
+    build: ./infrastructure/ai-services/generation/seo-optimizer
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+    restart: unless-stopped
+
+  trend-adapter:
+    build: ./infrastructure/ai-services/generation/trend-adapter
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - SOCIAL_API_KEYS=${SOCIAL_API_KEYS}
+    volumes:
+      - model_cache:/app/models
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    restart: unless-stopped
+
+  transition-generator:
+    build: ./infrastructure/ai-services/generation/transition-generator
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # =============================================================================
+  # OPTIMIZATION SERVICES (8 services)
+  # =============================================================================
+  
+  pacing-analyzer:
+    build: ./infrastructure/ai-services/optimization/pacing-analyzer
+    ports:
+      - "9035:8035"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+          cpus: '4'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  transition-optimizer:
+    build: ./infrastructure/ai-services/optimization/transition-optimizer
+    ports:
+      - "9036:8036"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 5G
+          cpus: '3'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  crop-detector:
+    build: ./infrastructure/ai-services/optimization/crop-detector
+    ports:
+      - "9037:8037"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '2'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  stabilization:
+    build: ./infrastructure/ai-services/optimization/stabilization
+    ports:
+      - "9038:8038"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '6'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  color-corrector:
+    build: ./infrastructure/ai-services/optimization/color-corrector
+    ports:
+      - "9039:8039"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+          cpus: '4'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  brightness-contrast:
+    build: ./infrastructure/ai-services/optimization/brightness-contrast
+    ports:
+      - "9040:8040"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '3'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  resolution-upscaler:
+    build: ./infrastructure/ai-services/optimization/resolution-upscaler
+    ports:
+      - "9041:8041"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 16G
+          cpus: '8'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  frame-interpolator:
+    build: ./infrastructure/ai-services/optimization/frame-interpolator
+    ports:
+      - "9042:8042"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 12G
+          cpus: '6'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # =============================================================================
+  # COMPLIANCE SERVICES (7 services)
+  # =============================================================================
+  
+  copyright-checker:
+    build: ./infrastructure/ai-services/compliance/copyright-checker
+    ports:
+      - "9043:8043"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - COPYRIGHT_API_KEY=${COPYRIGHT_API_KEY}
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '4'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  content-moderator:
+    build: ./infrastructure/ai-services/compliance/content-moderator
+    ports:
+      - "9044:8044"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+          cpus: '4'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  platform-validator:
+    build: ./infrastructure/ai-services/compliance/platform-validator
+    ports:
+      - "9045:8045"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - PLATFORM_API_KEYS=${PLATFORM_API_KEYS}
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '2'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  age-checker:
+    build: ./infrastructure/ai-services/compliance/age-checker
+    ports:
+      - "9046:8046"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 5G
+          cpus: '3'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  nsfw-detector:
+    build: ./infrastructure/ai-services/compliance/nsfw-detector
+    ports:
+      - "9047:8047"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 5G
+          cpus: '3'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  brand-safety:
+    build: ./infrastructure/ai-services/compliance/brand-safety
+    ports:
+      - "9048:8048"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 5G
+          cpus: '3'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  policy-checker:
+    build: ./infrastructure/ai-services/compliance/policy-checker
+    ports:
+      - "9049:8049"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - PLATFORM_API_KEYS=${PLATFORM_API_KEYS}
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+          cpus: '2'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # =============================================================================
+  # LEARNING SERVICES (7 services)
+  # =============================================================================
+  
+  performance-predictor:
+    build: ./infrastructure/ai-services/learning/performance-predictor
+    ports:
+      - "9050:8050"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - MLFLOW_TRACKING_URI=${MLFLOW_TRACKING_URI}
+    volumes:
+      - model_cache:/app/models
+      - training_data:/app/data
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 10G
+          cpus: '6'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  trend-analyzer:
+    build: ./infrastructure/ai-services/learning/trend-analyzer
+    ports:
+      - "9051:8051"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - SOCIAL_API_KEYS=${SOCIAL_API_KEYS}
+    volumes:
+      - model_cache:/app/models
+      - training_data:/app/data
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '4'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  audience-analyzer:
+    build: ./infrastructure/ai-services/learning/audience-analyzer
+    ports:
+      - "9052:8052"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - DATABASE_URL=${DATABASE_URL}
+    volumes:
+      - model_cache:/app/models
+      - training_data:/app/data
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 7G
+          cpus: '4'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  style-recommender:
+    build: ./infrastructure/ai-services/learning/style-recommender
+    ports:
+      - "9053:8053"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+          cpus: '3'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  engagement-predictor:
+    build: ./infrastructure/ai-services/learning/engagement-predictor
+    ports:
+      - "9054:8054"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - DATABASE_URL=${DATABASE_URL}
+    volumes:
+      - model_cache:/app/models
+      - training_data:/app/data
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '5'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  viral-scorer:
+    build: ./infrastructure/ai-services/learning/viral-scorer
+    ports:
+      - "9055:8055"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - SOCIAL_API_KEYS=${SOCIAL_API_KEYS}
+    volumes:
+      - model_cache:/app/models
+      - video_storage:/app/input
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 7G
+          cpus: '4'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  retention-optimizer:
+    build: ./infrastructure/ai-services/learning/retention-optimizer
+    ports:
+      - "9056:8056"
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - MODEL_PATH=/app/models
+      - DATABASE_URL=${DATABASE_URL}
+    volumes:
+      - model_cache:/app/models
+      - training_data:/app/data
+      - video_storage:/app/input
+      - processed_output:/app/output
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '5'
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # =============================================================================
+  # MONITORING AND OPERATIONS
+  # =============================================================================
+  
+  mlflow:
+    image: python:3.9-slim
+    command: >
+      bash -c "
+        pip install mlflow==2.8.1 psycopg2-binary &&
+        mlflow server 
+          --backend-store-uri postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+          --default-artifact-root /mlflow/artifacts
+          --host 0.0.0.0
+          --port 5000
+      "
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    networks:
+      - auriel-network
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - auriel-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infrastructure/monitoring/grafana:/etc/grafana/provisioning
+    networks:
+      - auriel-network
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infrastructure/gateway/nginx.conf:/etc/nginx/nginx.conf
+      - ./infrastructure/gateway/ssl:/etc/nginx/ssl
+    networks:
+      - auriel-network
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
+
+  # =============================================================================
+  # DASHBOARD (Next.js Frontend)
+  # =============================================================================
+  
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=https://localhost/api
+      - DATABASE_URL=${DATABASE_URL}
+    networks:
+      - auriel-network
+    depends_on:
+      - api-gateway
+
+  # =============================================================================
+  # NEW AI SERVICES (Additional for 50+ total)
+  # =============================================================================
+
+  # Text Detection Service
+  ai-text-detection:
+    build: ./infrastructure/ai-services/analysis/text-detection
+    ports:
+      - "9057:9057"
+    environment:
+      - SERVICE_NAME=text-detection
+      - MODEL_PATH=/models/text_detection
+      - GPU_ENABLED=${GPU_ENABLED:-false}
+    volumes:
+      - model_cache:/models
+      - video_storage:/data
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+    restart: unless-stopped
+
+  # Logo Recognition Service
+  ai-logo-recognition:
+    build: ./infrastructure/ai-services/analysis/logo-recognition
+    ports:
+      - "9058:9058"
+    environment:
+      - SERVICE_NAME=logo-recognition
+      - MODEL_PATH=/models/logo_recognition
+      - GPU_ENABLED=${GPU_ENABLED:-false}
+    volumes:
+      - model_cache:/models
+      - video_storage:/data
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+    restart: unless-stopped
+
+  # Description Generator Service
+  ai-description-generator:
+    build: ./infrastructure/ai-services/generation/description-generator
+    ports:
+      - "9023:9023"
+    environment:
+      - SERVICE_NAME=description-generator
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MODEL_VERSION=gpt-4
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '0.5'
+    restart: unless-stopped
+
+  # Hook Creator Service
+  ai-hook-creator:
+    build: ./infrastructure/ai-services/generation/hook-creator
+    ports:
+      - "9024:9024"
+    environment:
+      - SERVICE_NAME=hook-creator
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MODEL_VERSION=gpt-4
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '0.5'
+    restart: unless-stopped
+
+  # Metadata Generator Service
+  ai-metadata-generator:
+    build: ./infrastructure/ai-services/generation/metadata-generator
+    ports:
+      - "9059:9059"
+    environment:
+      - SERVICE_NAME=metadata-generator
+      - MODEL_PATH=/models/metadata
+    volumes:
+      - model_cache:/models
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '0.5'
+    restart: unless-stopped
+
+  # Click-Through Predictor Service
+  ai-click-through-predictor:
+    build: ./infrastructure/ai-services/learning/click-through-predictor
+    ports:
+      - "9060:9060"
+    environment:
+      - SERVICE_NAME=click-through-predictor
+      - MODEL_PATH=/models/ctr_prediction
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    volumes:
+      - model_cache:/models
+      - training_data:/training
+    networks:
+      - auriel-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+    restart: unless-stopped

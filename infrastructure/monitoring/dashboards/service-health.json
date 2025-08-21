@@ -1,0 +1,83 @@
+{
+  "dashboard": {
+    "title": "AurielAI Service Health Dashboard",
+    "description": "Real-time health monitoring for 50+ AI services",
+    "version": "1.0.0",
+    "timezone": "browser",
+    "refresh": "10s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Service Status Overview",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 24, "x": 0, "y": 0},
+        "targets": [],
+        "description": "Overall health status of all AI services"
+      },
+      {
+        "id": 2,
+        "title": "AI Service Availability",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+        "targets": [],
+        "description": "Uptime percentage for each AI service"
+      },
+      {
+        "id": 3,
+        "title": "Request Rate",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+        "targets": [],
+        "description": "Requests per second across all services"
+      },
+      {
+        "id": 4,
+        "title": "Error Rate",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+        "targets": [],
+        "description": "Error percentage by service"
+      },
+      {
+        "id": 5,
+        "title": "Response Time",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+        "targets": [],
+        "description": "P50, P95, P99 response times"
+      },
+      {
+        "id": 6,
+        "title": "Resource Utilization",
+        "type": "heatmap",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 20},
+        "targets": [],
+        "description": "CPU, Memory, GPU usage heatmap"
+      },
+      {
+        "id": 7,
+        "title": "Processing Queue",
+        "type": "gauge",
+        "gridPos": {"h": 6, "w": 8, "x": 0, "y": 28},
+        "targets": [],
+        "description": "Current queue depth"
+      },
+      {
+        "id": 8,
+        "title": "Database Connections",
+        "type": "gauge",
+        "gridPos": {"h": 6, "w": 8, "x": 8, "y": 28},
+        "targets": [],
+        "description": "Active database connections"
+      },
+      {
+        "id": 9,
+        "title": "Cache Hit Rate",
+        "type": "gauge",
+        "gridPos": {"h": 6, "w": 8, "x": 16, "y": 28},
+        "targets": [],
+        "description": "Redis cache hit percentage"
+      }
+    ]
+  }
+}
